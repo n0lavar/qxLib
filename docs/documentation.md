@@ -4,6 +4,9 @@
 - Avoid pointless documentation like `@param color - color`. Describe what this this is for, edge cases (if any), contracts (if any), and so on.
 - Try to describe everything in `@brief`: keep it as short as possible, but precise enough to describe the whole entity.
 - `@details` is optional. Add it only if the information doesn't fit in `@brief` and is essential for the first understanding of the entity. Don't list the available methods in it.
+- Document an entity by its own contract, never by its users: don't mention the code that uses, stores or handles it (callers, owners, systems, views). The dependency goes from the user to the entity, and such a comment goes stale whenever the user changes. Mention another entity only if this one depends on it, or if the contract requires the reader to use it (e.g. "change it by the functions of Camera.h").
+- Describe the responsibility of a class, not its current duties: `@brief` says what area the class is responsible for, in terms that stay true when it gets new duties in that area. E.g. a system is "Calculates the derived model of SDirectionalLight", not "Calculates SLightCameras of SDirectionalLight".
+- Document what an entity guarantees, not how it does it now: leave out the details that can change without breaking its users (algorithms, the number and the kind of the objects it makes, the order of its internal steps). A comment must stay true after any rewrite that keeps the behavior its users see; if the users rely on such a detail, document it as a guarantee.
 
 # Documentation style
 
@@ -69,7 +72,7 @@ Describe the macro's purpose and every parameter, including variadic arguments, 
 
 ## Function documentation
 
-Function and method documentation must describe every template parameter declared by the function or method with `@tparam`, every function parameter with `@param`, and the result with `@return`. For `void` functions, constructors, and destructors, there is no result to document. The exceptions below still apply.
+Function and method documentation must describe every template parameter declared by the function or method with `@tparam`, every function parameter with `@param`, and the result with `@return`. For `void` functions, coroutines returning `CTask<>` (treated as `void`), constructors, and destructors, there is no result to document. The exceptions below still apply.
 
 Describe relevant constraints and edge cases. Function comments do not need the extra blank lines used in file and class comments.
 
