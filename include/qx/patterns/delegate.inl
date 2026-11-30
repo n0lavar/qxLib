@@ -52,7 +52,9 @@ template<class derived_t, class return_t, class... args_t>
 base_delegate<derived_t, return_t, args_t...>& base_delegate<derived_t, return_t, args_t...>::operator=(
     base_delegate&& other) noexcept
 {
-    std::swap(m_optFunctions, other.m_optFunctions);
+    std::swap(m_optCallables, other.m_optCallables);
+    std::swap(m_AddedDuringExecution, other.m_AddedDuringExecution);
+    std::swap(m_nSize, other.m_nSize);
     std::swap(m_WeakSubscriptions, other.m_WeakSubscriptions);
     std::swap(m_pDelegateAliveMarker, other.m_pDelegateAliveMarker);
 
@@ -181,42 +183,30 @@ bool base_delegate<derived_t, return_t, args_t...>::remove(delegate_token_type t
 }
 
 template<class derived_t, class return_t, class... args_t>
-bool base_delegate<derived_t, return_t, args_t...>::remove_function(delegate_token_type token) noexcept
-{
-    return m_optFunctions
-           && std::visit(
-               [this, token]<class T>(T& value)
-               {
-                   if constexpr (std::is_same_v<T, single_value_type>)
-                   {
-                       if (value.first == token)
-                       {
-                           m_optFunctions.reset();
-                           return true;
-                       }
-                       else
-                       {
-                           return false;
-                       }
-                   }
-                   else if constexpr (std::is_same_v<T, container_type>)
-                   {
-                       return value.erase(token) == 1;
-                   }
-                   else
-                   {
-                       QX_STATIC_ASSERT_NO_INSTANTIATION("Invalid type");
-                       return false;
-                   }
-               },
-               *m_optFunctions);
-}
-
-template<class derived_t, class return_t, class... args_t>
 void base_delegate<derived_t, return_t, args_t...>::clear() noexcept
 {
-    m_optFunctions.reset();
+    if (m_optCallables)
+    {
+        std::visit(
+            []<class T>(T& value)
+            {
+                if constexpr (std::is_same_v<T, single_value_type>)
+                {
+                    value.second.bRemoved = true;
+                }
+                else
+                {
+                    for (auto&& [key, entry] : value)
+                        entry.bRemoved = true;
+                }
+            },
+            *m_optCallables);
+    }
+
+    m_AddedDuringExecution.clear();
+    m_nSize = 0;
     m_WeakSubscriptions.clear();
+    apply_execution_changes();
 }
 
 template<class derived_t, class return_t, class... args_t>
@@ -240,27 +230,7 @@ void base_delegate<derived_t, return_t, args_t...>::clear_dead() noexcept
 template<class derived_t, class return_t, class... args_t>
 size_t base_delegate<derived_t, return_t, args_t...>::size() const noexcept
 {
-    if (!m_optFunctions)
-        return 0;
-
-    return std::visit(
-        []<class T>(const T& value) -> size_t
-        {
-            if constexpr (std::is_same_v<T, single_value_type>)
-            {
-                return 1;
-            }
-            else if constexpr (std::is_same_v<T, container_type>)
-            {
-                return value.size();
-            }
-            else
-            {
-                QX_STATIC_ASSERT_NO_INSTANTIATION("Invalid type");
-                return 0;
-            }
-        },
-        *m_optFunctions);
+    return m_nSize;
 }
 
 template<class derived_t, class return_t, class... args_t>
@@ -279,9 +249,9 @@ template<class derived_t, class return_t, class... args_t>
 template<class invoke_single_t, class invoke_multiple_t>
 return_t base_delegate<derived_t, return_t, args_t...>::execute_internal(
     const invoke_single_t&   invokeSingle,
-    const invoke_multiple_t& invokeMultiple) const noexcept
+    const invoke_multiple_t& invokeMultiple) noexcept
 {
-    if (!m_optFunctions)
+    if (!m_optCallables)
     {
         if constexpr (std::is_void_v<return_t>)
             return;
@@ -289,71 +259,96 @@ return_t base_delegate<derived_t, return_t, args_t...>::execute_internal(
             return return_t {};
     }
 
-    // modifying during iteration protection
-    thread_local variant_type tempFunctions;
-    tempFunctions = *m_optFunctions;
+    // the storage doesn't grow during an execution, so the callables keep their addresses
+    ++m_nExecutions;
+    const destruction_callback onExecuted(
+        [this]()
+        {
+            --m_nExecutions;
+            apply_execution_changes();
+        });
 
-    if (std::holds_alternative<single_value_type>(tempFunctions))
+    if (const single_value_type* pSingle = std::get_if<single_value_type>(&*m_optCallables))
     {
-        const auto& [_, function] = std::get<single_value_type>(tempFunctions);
-        return invokeSingle(function);
+        if (!pSingle->second.bRemoved)
+            return invokeSingle(pSingle->second.function);
+
+        if constexpr (std::is_void_v<return_t>)
+            return;
+        else
+            return return_t {};
+    }
+
+    // the values of the container aren't moved during the execution
+    const typename container_type::mapped_container_type& entries = std::get<container_type>(*m_optCallables).values();
+
+    invoker<return_t, function_type, invoke_single_t>   invokerSingle(invokeSingle);
+    invoker<return_t, function_type, invoke_multiple_t> invokerMultiple(invokeMultiple);
+    base_invoker<return_t, function_type>*              invoker = nullptr;
+    if (m_nSize == 1)
+        invoker = &invokerSingle;
+    else
+        invoker = &invokerMultiple;
+
+    if constexpr (std::is_void_v<return_t>)
+    {
+        for (size_t i = 0; i < entries.size(); ++i)
+            if (!entries[i].bRemoved)
+                invoker->invoke(entries[i].function);
+
+        return;
     }
     else
     {
-        const container_type& container = std::get<container_type>(tempFunctions);
-
-        invoker<return_t, function_type, invoke_single_t>   invokerSingle(invokeSingle);
-        invoker<return_t, function_type, invoke_multiple_t> invokerMultiple(invokeMultiple);
-        base_invoker<return_t, function_type>*              invoker = nullptr;
-        if (container.size() == 1)
-            invoker = &invokerSingle;
-        else
-            invoker = &invokerMultiple;
-
-        if constexpr (std::is_void_v<return_t>)
+        return_t result {};
+        for (size_t i = 0; i < entries.size(); ++i)
         {
-            for (const auto& [_, function] : container)
-                invoker->invoke(function);
+            if (entries[i].bRemoved)
+                continue;
 
-            return;
+            if constexpr (delegate_pipe_c<return_t>)
+                result = result | invoker->invoke(entries[i].function);
+            else
+                result = invoker->invoke(entries[i].function);
         }
-        else if constexpr (delegate_pipe_c<return_t>)
-        {
-            return_t result {};
-            for (const auto& [_, function] : container)
-                result = result | invoker->invoke(function);
 
-            return result;
-        }
-        else
-        {
-            return_t result {};
-            for (const auto& [_, function] : container)
-                result = invoker->invoke(function);
-
-            return result;
-        }
+        return result;
     }
 }
 
 template<class derived_t, class return_t, class... args_t>
-template<class object_t, callable_c<return_t, object_t*, args_t...> callable_t>
-void base_delegate<derived_t, return_t, args_t...>::add_weak(
-    time_ordered_priority_key key,
-    std::weak_ptr<object_t>   pWeakObject,
-    callable_t                callable) noexcept
+bool base_delegate<derived_t, return_t, args_t...>::remove_function(delegate_token_type token) noexcept
 {
-    // after add_function(), which removes the dead subscriptions, so this one is removed with its function
-    add_function(
-        key,
-        [pWeakObject, callable_ = std::move(callable)](args_t... args)
-        {
-            if (std::shared_ptr<object_t> pObject = pWeakObject.lock())
-                return callable_(pObject.get(), std::forward<args_t>(args)...);
+    // isn't executed yet
+    if (m_AddedDuringExecution.erase(token) == 1)
+    {
+        --m_nSize;
+        return true;
+    }
 
-            return return_t();
-        });
-    m_WeakSubscriptions.emplace(key, pWeakObject);
+    if (!m_optCallables)
+        return false;
+
+    // a callable may be executed right now, so it's only marked
+    callable_entry* pEntry = nullptr;
+    if (single_value_type* pSingle = std::get_if<single_value_type>(&*m_optCallables))
+    {
+        pEntry = pSingle->first == token ? &pSingle->second : nullptr;
+    }
+    else
+    {
+        container_type& container = std::get<container_type>(*m_optCallables);
+        const auto      it        = container.find(token);
+        pEntry                    = it != container.end() ? &it->second : nullptr;
+    }
+
+    if (!pEntry || pEntry->bRemoved)
+        return false;
+
+    pEntry->bRemoved = true;
+    --m_nSize;
+    apply_execution_changes();
+    return true;
 }
 
 template<class derived_t, class return_t, class... args_t>
@@ -380,29 +375,115 @@ void base_delegate<derived_t, return_t, args_t...>::add_function(
 {
     clear_dead();
 
-    if (!m_optFunctions)
+    ++m_nSize;
+    callable_entry entry { .function = std::move(function) };
+
+    // the executed storage doesn't change
+    if (m_nExecutions > 0)
     {
-        m_optFunctions = variant_type(single_value_type(key, std::move(function)));
+        m_AddedDuringExecution.try_emplace(key, std::move(entry));
     }
-    else if (std::holds_alternative<single_value_type>(*m_optFunctions))
+    else if (!m_optCallables)
     {
-        single_value_type first = std::get<single_value_type>(std::move(*m_optFunctions));
-        container_type    container;
-        container.try_emplace(first.first, std::move(first.second));
-        container.try_emplace(key, std::move(function));
-        m_optFunctions = std::move(container);
+        m_optCallables = variant_type(single_value_type(key, std::move(entry)));
+    }
+    else if (single_value_type* pSingle = std::get_if<single_value_type>(&*m_optCallables))
+    {
+        container_type container;
+        container.try_emplace(pSingle->first, std::move(pSingle->second));
+        container.try_emplace(key, std::move(entry));
+        m_optCallables = std::move(container);
     }
     else
     {
-        std::get<container_type>(*m_optFunctions).try_emplace(key, std::move(function));
+        std::get<container_type>(*m_optCallables).try_emplace(key, std::move(entry));
     }
+}
+
+template<class derived_t, class return_t, class... args_t>
+template<class object_t, callable_c<return_t, object_t*, args_t...> callable_t>
+void base_delegate<derived_t, return_t, args_t...>::add_weak(
+    time_ordered_priority_key key,
+    std::weak_ptr<object_t>   pWeakObject,
+    callable_t                callable) noexcept
+{
+    // after add_function(), which removes the dead subscriptions, so this one is removed with its function
+    add_function(
+        key,
+        [pWeakObject, callable_ = std::move(callable)](args_t... args)
+        {
+            if (std::shared_ptr<object_t> pObject = pWeakObject.lock())
+                return callable_(pObject.get(), std::forward<args_t>(args)...);
+
+            return return_t();
+        });
+    m_WeakSubscriptions.emplace(key, pWeakObject);
+}
+
+template<class derived_t, class return_t, class... args_t>
+void base_delegate<derived_t, return_t, args_t...>::apply_execution_changes() noexcept
+{
+    if (m_nExecutions > 0)
+        return;
+
+    if (m_optCallables)
+    {
+        if (const single_value_type* pSingle = std::get_if<single_value_type>(&*m_optCallables))
+        {
+            if (pSingle->second.bRemoved)
+                m_optCallables.reset();
+        }
+        else
+        {
+            container_type& container = std::get<container_type>(*m_optCallables);
+            std::erase_if(
+                container,
+                [](const auto& pair)
+                {
+                    return pair.second.bRemoved;
+                });
+
+            if (container.empty())
+                m_optCallables.reset();
+        }
+    }
+
+    if (m_AddedDuringExecution.empty())
+        return;
+
+    if (!m_optCallables)
+    {
+        // a single callable doesn't need a container
+        if (m_AddedDuringExecution.size() == 1)
+        {
+            auto it        = m_AddedDuringExecution.begin();
+            m_optCallables = variant_type(single_value_type(it->first, std::move(it->second)));
+        }
+        else
+        {
+            m_optCallables = std::move(m_AddedDuringExecution);
+        }
+    }
+    else if (single_value_type* pSingle = std::get_if<single_value_type>(&*m_optCallables))
+    {
+        m_AddedDuringExecution.try_emplace(pSingle->first, std::move(pSingle->second));
+        m_optCallables = std::move(m_AddedDuringExecution);
+    }
+    else
+    {
+        container_type& container = std::get<container_type>(*m_optCallables);
+        for (auto&& [key, entry] : m_AddedDuringExecution)
+            container.try_emplace(key, std::move(entry));
+    }
+
+    m_AddedDuringExecution.clear();
 }
 
 } // namespace details
 
 template<class return_t, class... args_t>
     requires(sizeof...(args_t) > 0 && (!std::is_void_v<args_t> && ...))
-return_t delegate<return_t(args_t...)>::execute(args_t... args) const noexcept
+return_t delegate<return_t(args_t...)>::execute(args_t... args) noexcept
 {
     return this->execute_internal(
         [&args...](const typename super_type::function_type& function)
@@ -416,7 +497,7 @@ return_t delegate<return_t(args_t...)>::execute(args_t... args) const noexcept
 }
 
 template<class return_t>
-return_t delegate<return_t(void)>::execute() const noexcept
+return_t delegate<return_t(void)>::execute() noexcept
 {
     return this->execute_internal(
         [](const typename super_type::function_type& function)

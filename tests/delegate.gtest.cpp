@@ -13,6 +13,7 @@
 #include <qx/patterns/delegate.h>
 
 #include <expected>
+#include <optional>
 #include <span>
 
 //V_EXCLUDE_PATH *.gtest.cpp
@@ -873,7 +874,7 @@ TEST(delegate, non_pipe_result)
     EXPECT_EQ(result.sData, QXT("00"));
 }
 
-TEST(delegate, small_object_optimization_and_size)
+TEST(delegate, size)
 {
     qx::delegate<int()> delegate;
     EXPECT_EQ(delegate.execute(), 0);
@@ -921,6 +922,210 @@ TEST(delegate, small_object_optimization_and_size)
     EXPECT_EQ(delegate.execute(), 0);
     EXPECT_TRUE(delegate.empty());
     EXPECT_EQ(delegate.size(), 0);
+}
+
+// ------------------------------------------- changes during the execution -------------------------------------------
+
+TEST(delegate, remove_during_execution)
+{
+    qx::delegate<void()> delegate;
+    std::vector<int>     calls;
+
+    qx::delegate_token_type token1;
+    qx::delegate_token_type token2;
+    token1 = delegate.add_token(
+        [&]()
+        {
+            calls.push_back(1);
+
+            // itself and the next one
+            EXPECT_TRUE(delegate.remove(token1));
+            EXPECT_TRUE(delegate.remove(token2));
+            EXPECT_FALSE(delegate.remove(token2));
+        });
+    token2 = delegate.add_token(
+        [&]()
+        {
+            calls.push_back(2);
+        });
+    delegate.add_token(
+        [&]()
+        {
+            calls.push_back(3);
+        });
+
+    delegate.execute();
+    EXPECT_EQ(calls, (std::vector { 1, 3 }));
+    EXPECT_EQ(delegate.size(), 1);
+
+    calls.clear();
+    delegate.execute();
+    EXPECT_EQ(calls, (std::vector { 3 }));
+}
+
+TEST(delegate, destruction_callback_during_execution)
+{
+    qx::delegate<void()>                    delegate;
+    std::vector<int>                        calls;
+    std::optional<qx::destruction_callback> optSecond;
+
+    const qx::destruction_callback first = delegate.add_destruction_callback(
+        [&]()
+        {
+            calls.push_back(1);
+            optSecond.reset();
+        });
+    optSecond = delegate.add_destruction_callback(
+        [&]()
+        {
+            calls.push_back(2);
+        });
+
+    delegate.execute();
+    EXPECT_EQ(calls, (std::vector { 1 }));
+    EXPECT_EQ(delegate.size(), 1);
+}
+
+TEST(delegate, add_during_execution)
+{
+    qx::delegate<void()>                 delegate;
+    std::vector<int>                     calls;
+    std::vector<qx::delegate_token_type> added;
+
+    delegate.add_token(
+        [&]()
+        {
+            calls.push_back(1);
+
+            // before and after the current callable, both are called from the next execution
+            if (added.empty())
+            {
+                added.push_back(delegate.add_token(
+                    [&]()
+                    {
+                        calls.push_back(0);
+                    },
+                    qx::priority::very_high));
+                added.push_back(delegate.add_token(
+                    [&]()
+                    {
+                        calls.push_back(3);
+                    },
+                    qx::priority::very_low));
+            }
+        });
+    delegate.add_token(
+        [&]()
+        {
+            calls.push_back(2);
+        });
+
+    delegate.execute();
+    EXPECT_EQ(calls, (std::vector { 1, 2 }));
+    EXPECT_EQ(delegate.size(), 4);
+
+    calls.clear();
+    delegate.execute();
+    EXPECT_EQ(calls, (std::vector { 0, 1, 2, 3 }));
+}
+
+TEST(delegate, clear_during_execution)
+{
+    qx::delegate<int()> delegate;
+    int                 nCalls = 0;
+
+    delegate.add_token(
+        [&]()
+        {
+            ++nCalls;
+            delegate.clear();
+            return 1;
+        });
+    delegate.add_token(
+        [&]()
+        {
+            ++nCalls;
+            return 2;
+        });
+
+    EXPECT_EQ(delegate.execute(), 1);
+    EXPECT_EQ(nCalls, 1);
+    EXPECT_TRUE(delegate.empty());
+    EXPECT_EQ(delegate.execute(), 0);
+
+    // the cleared delegate is filled again
+    delegate.add_token(
+        []()
+        {
+            return 4;
+        });
+    EXPECT_EQ(delegate.execute(), 4);
+}
+
+TEST(delegate, nested_execution)
+{
+    qx::delegate<void(bool)> delegate;
+    std::vector<qx::string>  calls;
+
+    qx::delegate_token_type third;
+    delegate.add_token(
+        [&](bool bNested)
+        {
+            calls.push_back(bNested ? QXT("nested 1") : QXT("1"));
+            if (!bNested)
+                delegate.execute(true);
+        });
+    delegate.add_token(
+        [&](bool bNested)
+        {
+            calls.push_back(bNested ? QXT("nested 2") : QXT("2"));
+            if (bNested)
+            {
+                EXPECT_TRUE(delegate.remove(third));
+                delegate.add_token(
+                    [&](bool)
+                    {
+                        calls.push_back(QXT("added"));
+                    });
+            }
+        });
+    third = delegate.add_token(
+        [&](bool bNested)
+        {
+            calls.push_back(bNested ? QXT("nested 3") : QXT("3"));
+        });
+
+    // the removed callable is called by neither execution, the added one after both
+    delegate.execute(false);
+    EXPECT_EQ(calls, (std::vector<qx::string> { QXT("1"), QXT("nested 1"), QXT("nested 2"), QXT("2") }));
+    EXPECT_EQ(delegate.size(), 3);
+}
+
+TEST(delegate, other_delegate_of_same_type_during_execution)
+{
+    qx::delegate<void()> outer;
+    qx::delegate<void()> inner;
+    std::vector<int>     calls;
+
+    inner.add_token(
+        [&]()
+        {
+            calls.push_back(10);
+        });
+    outer.add_token(
+        [&]()
+        {
+            calls.push_back(1);
+            inner.execute();
+        });
+    outer.add_token(
+        [&]()
+        {
+            calls.push_back(2);
+        });
+
+    outer.execute();
+    EXPECT_EQ(calls, (std::vector { 1, 10, 2 }));
 }
 
 // Compilation regression: instantiating execute() with std::expected previously failed in Bloomberg clang/libc++.
