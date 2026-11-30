@@ -81,74 +81,121 @@ $(function() {
 <div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">namespace </span>qx</div>
 <div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;{</div>
 <div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
-<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">template</span>&lt;auto method_ptr_t&gt;</div>
-<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;    <a class="code" href="coalesce_8h.html#af141b284fe289dd9243ddad3f90ddb19">requires</a> is_specialization_exist_v&lt;double_dispatch_class_method_ptr_traits&lt;method_ptr_t&gt;&gt;</div>
-<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> first_derived_t, <span class="keyword">class</span> second_derived_t&gt;</div>
-<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;    <a class="code" href="coalesce_8h.html#af141b284fe289dd9243ddad3f90ddb19">requires</a>(</div>
-<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;        std::is_base_of_v&lt;<span class="keyword">typename</span> double_dispatch_matrix&lt;method_ptr_t&gt;::base_type, first_derived_t&gt;</div>
-<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;        &amp;&amp; std::is_base_of_v&lt;<span class="keyword">typename</span> double_dispatch_matrix&lt;method_ptr_t&gt;::base_type, second_derived_t&gt;)</div>
-<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;void double_dispatch_matrix&lt;method_ptr_t&gt;::register_function(</div>
-<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;    std::function&lt;return_type(const first_derived_t&amp;, const second_derived_t&amp;)&gt; function) noexcept</div>
-<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;{</div>
-<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;    get_function(first_derived_t::get_class_id_static(), second_derived_t::get_class_id_static()) = function_type(</div>
-<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;        [function_ = std::move(<span class="keyword">function</span>)](<span class="keyword">const</span> base_type&amp; first, <span class="keyword">const</span> base_type&amp; second)</div>
-<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;        {</div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;            <span class="keyword">const</span> first_derived_t* first_as_first_derived_t = rtti_cast&lt;const first_derived_t&gt;(first);</div>
-<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;            <span class="keywordflow">if</span> (first_as_first_derived_t)</div>
-<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;            {</div>
-<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;                <span class="keywordflow">return</span> function_(*first_as_first_derived_t, <span class="keyword">static_cast&lt;</span><span class="keyword">const </span>second_derived_t&amp;<span class="keyword">&gt;</span>(second));</div>
-<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;            }</div>
-<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
-<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;            <span class="keywordflow">return</span> function_(<span class="keyword">static_cast&lt;</span><span class="keyword">const </span>first_derived_t&amp;<span class="keyword">&gt;</span>(second), <span class="keyword">static_cast&lt;</span><span class="keyword">const </span>second_derived_t&amp;<span class="keyword">&gt;</span>(first));</div>
-<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        });</div>
-<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;}</div>
-<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">template</span>&lt;auto method_ptr_t&gt;</div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    <a class="code" href="coalesce_8h.html#af141b284fe289dd9243ddad3f90ddb19">requires</a> is_specialization_exist_v&lt;double_dispatch_class_method_ptr_traits&lt;method_ptr_t&gt;&gt;</div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;std::optional&lt;typename double_dispatch_matrix&lt;method_ptr_t&gt;::return_type&gt; double_dispatch_matrix&lt;method_ptr_t&gt;::invoke(</div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    <span class="keyword">const</span> base_type&amp; first,</div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;    <span class="keyword">const</span> base_type&amp; second)</div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;{</div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;    <span class="keywordflow">if</span> (function_type&amp; <span class="keyword">function</span> = get_function(first.get_class_id(), second.get_class_id()))</div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">function</span>(first, second);</div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    <span class="keywordflow">else</span></div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;}</div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="keyword">template</span>&lt;auto method_ptr_t&gt;</div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;    <a class="code" href="coalesce_8h.html#af141b284fe289dd9243ddad3f90ddb19">requires</a> is_specialization_exist_v&lt;double_dispatch_class_method_ptr_traits&lt;method_ptr_t&gt;&gt;</div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="keywordtype">bool</span> double_dispatch_matrix&lt;method_ptr_t&gt;::check_matrix_completeness() const noexcept</div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;{</div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    <span class="keywordtype">size_t</span> nTotalElements = 0;</div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    <span class="keywordflow">return</span> std::ranges::all_of(</div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;               m_MatrixFunctions,</div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;               [&amp;nTotalElements](<span class="keyword">const</span> <span class="keyword">auto</span>&amp; pair)</div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;               {</div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;                   nTotalElements += pair.second.size();</div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;                   <span class="keywordflow">return</span> std::ranges::all_of(</div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;                       pair.second,</div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;                       [](<span class="keyword">const</span> <span class="keyword">auto</span>&amp; entry)</div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;                       {</div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;                           return static_cast&lt;bool&gt;(entry.second);</div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;                       }); <span class="comment">//!&lt;</span></div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;               })</div>
-<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;           &amp;&amp; nTotalElements == (m_MatrixFunctions.size() * m_MatrixFunctions.size() + m_MatrixFunctions.size()) / 2;</div>
-<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;}</div>
-<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;<span class="keyword">template</span>&lt;auto method_ptr_t&gt;</div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    <a class="code" href="coalesce_8h.html#af141b284fe289dd9243ddad3f90ddb19">requires</a> is_specialization_exist_v&lt;double_dispatch_class_method_ptr_traits&lt;method_ptr_t&gt;&gt;</div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="keyword">typename</span> double_dispatch_matrix&lt;method_ptr_t&gt;::function_type&amp; double_dispatch_matrix&lt;method_ptr_t&gt;::get_function(</div>
-<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    <span class="comment">// by value, MSVC Release (VS 18) miscompiles the std::min/std::max keys and every lookup misses</span></div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    <span class="keyword">const</span> class_id&amp; first,</div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    <span class="keyword">const</span> class_id&amp; second) noexcept</div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;{</div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    <span class="keyword">const</span> class_id first_in_container  = std::min(first, second);</div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;    <span class="keyword">const</span> class_id second_in_container = std::max(first, second);</div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    <span class="keywordflow">return</span> m_MatrixFunctions[first_in_container][second_in_container];</div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;}</div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;} <span class="comment">// namespace qx</span></div>
-<div class="ttc" id="acoalesce_8h_html_af141b284fe289dd9243ddad3f90ddb19"><div class="ttname"><a href="coalesce_8h.html#af141b284fe289dd9243ddad3f90ddb19">qx::requires</a></div><div class="ttdeci">requires(same_variadic_args_v&lt; args_t... &gt;) const expr auto coalesce(args_t &amp;&amp;... args)</div><div class="ttdoc">Coalesce function, C# a ?? b analogue.</div><div class="ttdef"><b>Definition:</b> <a href="coalesce_8inl_source.html#l00057">coalesce.inl:57</a></div></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> return_t&gt;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> first_t, <span class="keyword">class</span> second_t&gt;</div>
+<div class="line"><a name="l00015"></a><span class="lineno"><a class="line" href="classqx_1_1double__dispatch__matrix.html#a01524e3df5402afe1288efda2fc0a2a1">   15</a></span>&#160;<span class="keywordtype">void</span> <a class="code" href="classqx_1_1double__dispatch__matrix.html#a01524e3df5402afe1288efda2fc0a2a1">double_dispatch_matrix&lt;return_t&gt;::register_function</a>(return_t (*pFunction)(<span class="keyword">const</span> first_t&amp;, <span class="keyword">const</span> second_t&amp;))</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;{</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;    <span class="keyword">const</span> <span class="keywordtype">size_t</span> nFirst  = register_type&lt;first_t&gt;();</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;    <span class="keyword">const</span> <span class="keywordtype">size_t</span> nSecond = register_type&lt;second_t&gt;();</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;    <span class="comment">// the row is the larger index</span></div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;    function_entry entry;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;    entry.pFunction = std::bit_cast&lt;erased_function_type&gt;(pFunction);</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;    entry.pCall     = nFirst &gt;= nSecond ? &amp;call&lt;first_t, second_t, false&gt; : &amp;call&lt;first_t, second_t, true&gt;;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;    m_Functions.set(nFirst, nSecond, entry);</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;}</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> return_t&gt;</div>
+<div class="line"><a name="l00028"></a><span class="lineno"><a class="line" href="classqx_1_1double__dispatch__matrix.html#a0fa5479d73f6bc197fe49f7eb38e523d">   28</a></span>&#160;std::optional&lt;size_t&gt; <a class="code" href="classqx_1_1double__dispatch__matrix.html#a8f727acaf079da55ec2b9c539782a5f7">double_dispatch_matrix&lt;return_t&gt;::find_type_index</a>(<span class="keyword">const</span> <a class="code" href="classqx_1_1class__id.html">class_id</a>&amp; <span class="keywordtype">id</span>)<span class="keyword"> const</span></div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword"></span>{</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;    <span class="keyword">const</span> <span class="keyword">auto</span> it = m_TypeIndices.find(<span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;    <span class="keywordflow">return</span> it != m_TypeIndices.end() ? std::optional(it-&gt;second) : std::nullopt;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;}</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> return_t&gt;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> T&gt;</div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="classqx_1_1double__dispatch__matrix.html#a8f727acaf079da55ec2b9c539782a5f7">   36</a></span>&#160;std::optional&lt;size_t&gt; <a class="code" href="classqx_1_1double__dispatch__matrix.html#a8f727acaf079da55ec2b9c539782a5f7">double_dispatch_matrix&lt;return_t&gt;::find_type_index</a>()<span class="keyword"> const</span></div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword"></span>{</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    <span class="keywordflow">return</span> find_type_index(class_id::create&lt;T&gt;());</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;}</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> return_t&gt;</div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="classqx_1_1double__dispatch__matrix.html#a48db1e762425f9f54476d9eb3ab5cfe6">   42</a></span>&#160;std::optional&lt;return_t&gt; <a class="code" href="classqx_1_1double__dispatch__matrix.html#a48db1e762425f9f54476d9eb3ab5cfe6">double_dispatch_matrix&lt;return_t&gt;::invoke</a>(</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    <span class="keywordtype">size_t</span>      nFirstType,</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;    <span class="keyword">const</span> <span class="keywordtype">void</span>* pFirst,</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    <span class="keywordtype">size_t</span>      nSecondType,</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;    <span class="keyword">const</span> <span class="keywordtype">void</span>* pSecond)<span class="keyword"> const</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="keyword"></span>{</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;    <span class="keywordflow">if</span> (nFirstType &gt;= m_TypeIndices.size() || nSecondType &gt;= m_TypeIndices.size())</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    <span class="keyword">const</span> function_entry&amp; entry = m_Functions.get(nFirstType, nSecondType);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    <span class="keywordflow">if</span> (!entry.pCall)</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    <span class="keywordflow">return</span> nFirstType &gt;= nSecondType ? entry.pCall(entry.pFunction, pFirst, pSecond)</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;                                     : entry.pCall(entry.pFunction, pSecond, pFirst);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;}</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> return_t&gt;</div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="classqx_1_1double__dispatch__matrix.html#a0acff7049c643b9a26205e9b60b0f916">   60</a></span>&#160;std::optional&lt;return_t&gt; <a class="code" href="classqx_1_1double__dispatch__matrix.html#a48db1e762425f9f54476d9eb3ab5cfe6">double_dispatch_matrix&lt;return_t&gt;::invoke</a>(</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    <span class="keyword">const</span> <a class="code" href="classqx_1_1class__id.html">class_id</a>&amp; firstId,</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    <span class="keyword">const</span> <span class="keywordtype">void</span>*     pFirst,</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    <span class="keyword">const</span> <a class="code" href="classqx_1_1class__id.html">class_id</a>&amp; secondId,</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    <span class="keyword">const</span> <span class="keywordtype">void</span>*     pSecond)<span class="keyword"> const</span></div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;<span class="keyword"></span>{</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    <span class="keyword">const</span> std::optional&lt;size_t&gt; optFirst  = find_type_index(firstId);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    <span class="keyword">const</span> std::optional&lt;size_t&gt; optSecond = find_type_index(secondId);</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    <span class="keywordflow">if</span> (!optFirst || !optSecond)</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    <span class="keywordflow">return</span> invoke(*optFirst, pFirst, *optSecond, pSecond);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;}</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> return_t&gt;</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> first_t, <span class="keyword">class</span> second_t&gt;</div>
+<div class="line"><a name="l00076"></a><span class="lineno"><a class="line" href="classqx_1_1double__dispatch__matrix.html#a6e99e059487d7eccd2218058de0af8a6">   76</a></span>&#160;std::optional&lt;return_t&gt; <a class="code" href="classqx_1_1double__dispatch__matrix.html#a48db1e762425f9f54476d9eb3ab5cfe6">double_dispatch_matrix&lt;return_t&gt;::invoke</a>(<span class="keyword">const</span> first_t&amp; first, <span class="keyword">const</span> second_t&amp; second)<span class="keyword"> const</span></div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;<span class="keyword"></span>{</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;    <span class="keywordflow">return</span> invoke(class_id::create&lt;first_t&gt;(), &amp;first, class_id::create&lt;second_t&gt;(), &amp;second);</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;}</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> return_t&gt;</div>
+<div class="line"><a name="l00082"></a><span class="lineno"><a class="line" href="classqx_1_1double__dispatch__matrix.html#a20f89dd3b97461bf0c5f7b166bcaf773">   82</a></span>&#160;<span class="keywordtype">bool</span> <a class="code" href="classqx_1_1double__dispatch__matrix.html#a20f89dd3b97461bf0c5f7b166bcaf773">double_dispatch_matrix&lt;return_t&gt;::check_matrix_completeness</a>() const noexcept</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;{</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> nRow = 0; nRow &lt; m_TypeIndices.size(); ++nRow)</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> nColumn = 0; nColumn &lt;= nRow; ++nColumn)</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">if</span> (!m_Functions.get(nRow, nColumn).pCall)</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;}</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> return_t&gt;</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> T&gt;</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;<span class="keywordtype">size_t</span> <a class="code" href="classqx_1_1double__dispatch__matrix.html">double_dispatch_matrix&lt;return_t&gt;::register_type</a>()</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;{</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    <span class="keywordflow">if</span> (<span class="keyword">const</span> std::optional&lt;size_t&gt; optIndex = find_type_index&lt;T&gt;())</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="keywordflow">return</span> *optIndex;</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    <span class="keyword">const</span> <span class="keywordtype">size_t</span> nIndex = m_TypeIndices.size();</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;    m_TypeIndices.emplace(class_id::create&lt;T&gt;(), nIndex);</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;    <span class="comment">// the elements of the new row aren&#39;t initialized</span></div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;    m_Functions.resize(nIndex + 1);</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> nColumn = 0; nColumn &lt;= nIndex; ++nColumn)</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        m_Functions.set(nIndex, nColumn, function_entry {});</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;    <span class="keywordflow">return</span> nIndex;</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;}</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> return_t&gt;</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;<span class="keyword">template</span>&lt;<span class="keyword">class</span> first_t, <span class="keyword">class</span> second_t, <span class="keywordtype">bool</span> bFirstIsColumn&gt;</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;return_t double_dispatch_matrix&lt;return_t&gt;::call(erased_function_type pFunction, <span class="keyword">const</span> <span class="keywordtype">void</span>* pRow, <span class="keyword">const</span> <span class="keywordtype">void</span>* pColumn)</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;{</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;    <span class="keyword">const</span> <span class="keyword">auto</span> pTypedFunction = std::bit_cast&lt;return_t (*)(const first_t&amp;, const second_t&amp;)&gt;(pFunction);</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;    <span class="keywordflow">if</span> constexpr (bFirstIsColumn)</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;        <span class="keywordflow">return</span> pTypedFunction(*<span class="keyword">static_cast&lt;</span><span class="keyword">const </span>first_t*<span class="keyword">&gt;</span>(pColumn), *<span class="keyword">static_cast&lt;</span><span class="keyword">const </span>second_t*<span class="keyword">&gt;</span>(pRow));</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;    <span class="keywordflow">else</span></div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        <span class="keywordflow">return</span> pTypedFunction(*<span class="keyword">static_cast&lt;</span><span class="keyword">const </span>first_t*<span class="keyword">&gt;</span>(pRow), *<span class="keyword">static_cast&lt;</span><span class="keyword">const </span>second_t*<span class="keyword">&gt;</span>(pColumn));</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;}</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;} <span class="comment">// namespace qx</span></div>
+<div class="ttc" id="aclassqx_1_1class__id_html"><div class="ttname"><a href="classqx_1_1class__id.html">qx::class_id</a></div><div class="ttdoc">Class id, unique for each class using qx rtti system.</div><div class="ttdef"><b>Definition:</b> <a href="class__id_8h_source.html#l00026">class_id.h:27</a></div></div>
+<div class="ttc" id="aclassqx_1_1double__dispatch__matrix_html"><div class="ttname"><a href="classqx_1_1double__dispatch__matrix.html">qx::double_dispatch_matrix</a></div><div class="ttdoc">Functions of the pairs of types, chosen at runtime by the types of two objects.</div><div class="ttdef"><b>Definition:</b> <a href="double__dispatch__matrix_8h_source.html#l00040">double_dispatch_matrix.h:41</a></div></div>
+<div class="ttc" id="aclassqx_1_1double__dispatch__matrix_html_a01524e3df5402afe1288efda2fc0a2a1"><div class="ttname"><a href="classqx_1_1double__dispatch__matrix.html#a01524e3df5402afe1288efda2fc0a2a1">qx::double_dispatch_matrix::register_function</a></div><div class="ttdeci">void register_function(return_t(*pFunction)(const first_t &amp;, const second_t &amp;))</div><div class="ttdoc">Add a function of a pair of types, the types get their indices if they have none, see find_type_index...</div><div class="ttdef"><b>Definition:</b> <a href="double__dispatch__matrix_8inl_source.html#l00015">double_dispatch_matrix.inl:15</a></div></div>
+<div class="ttc" id="aclassqx_1_1double__dispatch__matrix_html_a20f89dd3b97461bf0c5f7b166bcaf773"><div class="ttname"><a href="classqx_1_1double__dispatch__matrix.html#a20f89dd3b97461bf0c5f7b166bcaf773">qx::double_dispatch_matrix::check_matrix_completeness</a></div><div class="ttdeci">bool check_matrix_completeness() const noexcept</div><div class="ttdoc">Check that each registered type has a function with every registered type, including itself.</div><div class="ttdef"><b>Definition:</b> <a href="double__dispatch__matrix_8inl_source.html#l00082">double_dispatch_matrix.inl:82</a></div></div>
+<div class="ttc" id="aclassqx_1_1double__dispatch__matrix_html_a48db1e762425f9f54476d9eb3ab5cfe6"><div class="ttname"><a href="classqx_1_1double__dispatch__matrix.html#a48db1e762425f9f54476d9eb3ab5cfe6">qx::double_dispatch_matrix::invoke</a></div><div class="ttdeci">std::optional&lt; return_t &gt; invoke(size_t nFirstType, const void *pFirst, size_t nSecondType, const void *pSecond) const</div><div class="ttdoc">Call the function of the types of two objects.</div><div class="ttdef"><b>Definition:</b> <a href="double__dispatch__matrix_8inl_source.html#l00042">double_dispatch_matrix.inl:42</a></div></div>
+<div class="ttc" id="aclassqx_1_1double__dispatch__matrix_html_a8f727acaf079da55ec2b9c539782a5f7"><div class="ttname"><a href="classqx_1_1double__dispatch__matrix.html#a8f727acaf079da55ec2b9c539782a5f7">qx::double_dispatch_matrix::find_type_index</a></div><div class="ttdeci">std::optional&lt; size_t &gt; find_type_index() const</div><div class="ttdoc">Get the index of a type.</div><div class="ttdef"><b>Definition:</b> <a href="double__dispatch__matrix_8inl_source.html#l00036">double_dispatch_matrix.inl:36</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

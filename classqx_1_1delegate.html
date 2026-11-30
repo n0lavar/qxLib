@@ -91,6 +91,7 @@ class qx::delegate&lt; signature_t &gt;</h3>
 <li>Call delegate.execute(...).</li>
 </ol>
 <p>If a delegate has only one function inside (i.e. singlecast delegate), it's stored inplace without a container allocation. If a function is small enough (token overload with max 2 bytes captured, object + method pointer overload, weak overload with 1 byte max captured), there will be no allocations at all. The destruction callback overloads require 1 allocation for the alive marker (1 per delegate), because they need to unsubscribe safely.</p>
+<p>A callable may add and remove the callables of its delegate, including itself, and execute it again: a callable removed during an execution isn't called anymore, a callable added during an execution is called after the outermost execution ends. Not thread safe.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">signature_t</td><td>- std::function-like signature of the delegate. For example: void(size_t, const qx::string&amp;). If the result type satisfies qx::delegate_pipe_c, the result of each callable will be piped into the next one, and the final result will be returned by execute(). Otherwise, the result of the last callable will be returned by execute(), and the results of the previous callables will be ignored. </td></tr>
@@ -100,7 +101,7 @@ class qx::delegate&lt; signature_t &gt;</h3>
 <dl class="section author"><dt>Author</dt><dd>Khrapov </dd></dl>
 <dl class="section date"><dt>Date</dt><dd>4.07.2025 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8h_source.html#l00066">66</a> of file <a class="el" href="delegate_8h_source.html">delegate.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8h_source.html#l00070">70</a> of file <a class="el" href="delegate_8h_source.html">delegate.h</a>.</p>
 </div><hr/>The documentation for this class was generated from the following file:<ul>
 <li>include/qx/patterns/<a class="el" href="delegate_8h_source.html">delegate.h</a></li>
 </ul>

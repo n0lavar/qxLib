@@ -66,6 +66,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
@@ -136,10 +137,10 @@ Static Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:a540c3530a3058a98533f36c4588f54d0"><td class="memTemplParams" colspan="2">template&lt;class invoke_single_t , class invoke_multiple_t &gt; </td></tr>
-<tr class="memitem:a540c3530a3058a98533f36c4588f54d0"><td class="memTemplItemLeft" align="right" valign="top">return_t&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classqx_1_1details_1_1base__delegate.html#a540c3530a3058a98533f36c4588f54d0">execute_internal</a> (const invoke_single_t &amp;invokeSingle, const invoke_multiple_t &amp;invokeMultiple) const noexcept</td></tr>
-<tr class="memdesc:a540c3530a3058a98533f36c4588f54d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execute all callables.  <a href="classqx_1_1details_1_1base__delegate.html#a540c3530a3058a98533f36c4588f54d0">More...</a><br /></td></tr>
-<tr class="separator:a540c3530a3058a98533f36c4588f54d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abba116a7dd3d832ecfc095d77059aefe"><td class="memTemplParams" colspan="2">template&lt;class invoke_single_t , class invoke_multiple_t &gt; </td></tr>
+<tr class="memitem:abba116a7dd3d832ecfc095d77059aefe"><td class="memTemplItemLeft" align="right" valign="top">return_t&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classqx_1_1details_1_1base__delegate.html#abba116a7dd3d832ecfc095d77059aefe">execute_internal</a> (const invoke_single_t &amp;invokeSingle, const invoke_multiple_t &amp;invokeMultiple) noexcept</td></tr>
+<tr class="memdesc:abba116a7dd3d832ecfc095d77059aefe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execute all callables.  <a href="classqx_1_1details_1_1base__delegate.html#abba116a7dd3d832ecfc095d77059aefe">More...</a><br /></td></tr>
+<tr class="separator:abba116a7dd3d832ecfc095d77059aefe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><h3>template&lt;class derived_t, class return_t, class... args_t&gt;<br />
@@ -157,7 +158,7 @@ class qx::details::base_delegate&lt; derived_t, return_t, args_t &gt;</h3>
 <dl class="section author"><dt>Author</dt><dd>Khrapov </dd></dl>
 <dl class="section date"><dt>Date</dt><dd>17.02.2026 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8h_source.html#l00083">83</a> of file <a class="el" href="delegate_8h_source.html">delegate.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8h_source.html#l00087">87</a> of file <a class="el" href="delegate_8h_source.html">delegate.h</a>.</p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="a844ce0077f0d5911736bc01bf6a00eea"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a844ce0077f0d5911736bc01bf6a00eea">&#9670;&nbsp;</a></span>add_destruction_callback() <span class="overload">[1/2]</span></h2>
@@ -213,7 +214,7 @@ template&lt;callable_c&lt; return_t, args_t... &gt; callable_t&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- an object that removes this callable from the delegate on its destruction </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00113">113</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00115">115</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
@@ -278,7 +279,7 @@ template&lt;class object_t &gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- an object that removes this callable from the delegate on its destruction </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00123">123</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00125">125</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
@@ -337,7 +338,7 @@ template&lt;callable_c&lt; return_t, args_t... &gt; callable_t&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- a token that can be used to remove this callable from the delegate </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00085">85</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00087">87</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
@@ -403,7 +404,7 @@ template&lt;class object_t &gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- a token that can be used to remove this callable from the delegate </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00097">97</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00099">99</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
@@ -469,7 +470,7 @@ template&lt;class object_t , callable_c&lt; return_t, args_t... &gt; callable_t&
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- a token that can be used to remove this callable from the delegate </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00139">139</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00141">141</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
@@ -534,7 +535,7 @@ template&lt;class object_t &gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- a token that can be used to remove this callable from the delegate </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00158">158</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00160">160</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
@@ -581,7 +582,7 @@ template&lt;class... creation_args_t&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- created delegate </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00070">70</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00072">72</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
@@ -610,12 +611,12 @@ template&lt;class derived_t , class return_t , class... args_t&gt; </div>
 <p>Check if this delegate is empty. </p>
 <dl class="section return"><dt>Returns</dt><dd>- true if this delegate is empty </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00273">273</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00243">243</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
-<a id="a540c3530a3058a98533f36c4588f54d0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a540c3530a3058a98533f36c4588f54d0">&#9670;&nbsp;</a></span>execute_internal()</h2>
+<a id="abba116a7dd3d832ecfc095d77059aefe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abba116a7dd3d832ecfc095d77059aefe">&#9670;&nbsp;</a></span>execute_internal()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -642,7 +643,7 @@ template&lt;class invoke_single_t , class invoke_multiple_t &gt; </div>
         <tr>
           <td></td>
           <td>)</td>
-          <td></td><td> const</td>
+          <td></td><td></td>
         </tr>
       </table>
   </td>
@@ -669,7 +670,7 @@ template&lt;class invoke_single_t , class invoke_multiple_t &gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- void or piping result of all delegate callables </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00280">280</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00250">250</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
@@ -698,7 +699,7 @@ template&lt;class derived_t , class return_t , class... args_t&gt; </div>
 <p>Check whether exactly one callable is bound to this delegate. </p>
 <p>Expired weak subscriptions remain counted until the callables are added or removed or <a class="el" href="classqx_1_1details_1_1base__delegate.html#a05b1db5507dfa77f374b52f2fa7e4b07" title="Remove weak subscriptions whose tracked objects have expired, without invoking callbacks.">clear_dead()</a> is called. </p><dl class="section return"><dt>Returns</dt><dd>- true if exactly one callable is bound </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00267">267</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00237">237</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
@@ -737,7 +738,7 @@ template&lt;class derived_t , class return_t , class... args_t&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- true is a callable was deleted </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00176">176</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00178">178</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
@@ -766,7 +767,7 @@ template&lt;class derived_t , class return_t , class... args_t&gt; </div>
 <p>Get the number of functions bound to this delegate. </p>
 <dl class="section return"><dt>Returns</dt><dd>- the number of functions bound to this delegate </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00241">241</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="delegate_8inl_source.html#l00231">231</a> of file <a class="el" href="delegate_8inl_source.html">delegate.inl</a>.</p>
 
 </div>
 </div>
