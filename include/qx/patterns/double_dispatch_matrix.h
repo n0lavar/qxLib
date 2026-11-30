@@ -8,124 +8,128 @@
 **/
 #pragma once
 
-#include <qx/patterns/singleton.h>
-#include <qx/rtti/rtti.h>
-#include <qx/rtti/rtti_cast.h>
-#include "qx/meta/type_traits.h"
+#include <qx/containers/triangular_vector.h>
+#include <qx/rtti/class_id.h>
 
-#include <algorithm>
-#include <concepts>
-#include <functional>
+#include <bit>
 #include <optional>
+#include <unordered_map>
 
 namespace qx
 {
 
-template<auto method_ptr_t>
-struct double_dispatch_class_method_ptr_traits;
-
-template<class class_t, class return_t, return_t (class_t::*method_ptr_t)(const class_t&) const>
-struct double_dispatch_class_method_ptr_traits<method_ptr_t>
-{
-    using class_type  = class_t;
-    using return_type = return_t;
-};
-
 /**
 
     @class   double_dispatch_matrix
-    @brief   A class that implements the double dispatch mechanism in C++.
-    @details This class allows users to add their classes dynamically,
-             so you must call check_matrix_completeness() after register_function()
-    @tparam  method_ptr_t - a base class method that takes another object of this class.
-                            the class must use QX_OBJECT, e.g. use qx rtti system.
+    @brief   Functions of the pairs of types, chosen at runtime by the types of two objects
+    @details A function of a pair is used for both orders of the arguments.
+             An object is passed with the id of its type, see class_id::create(), or with the index of its type,
+             see find_type_index(). The call by the ids searches the indices of the types; the call by the indices
+             doesn't search anything, so a frequent caller takes the indices once and keeps them.
     @code
-    class shape : public base
-    {
-        QX_OBJECT(base, shape);
-
-    public:
-        bool intersects(const shape& other) const;
-    };
-
-    using shape_intersection_double_dispatch_t = qx::double_dispatch_matrix<&shape::intersects>;
-
-    class circle : public shape
-    {
-        ...
-    };
-
-    class square : public shape
-    {
-        ...
-    };
-
-    QX_CALL_BEFORE_MAIN = []()
-    {
-        auto& matrix = shape_intersection_double_dispatch_t::get_instance();
-        matrix.register_function(...);
-        matrix.register_function(...);
-        ...
-        QX_EXPECT(matrix.check_matrix_completeness());
-    };
+    qx::double_dispatch_matrix<bool> intersections;
+    intersections.register_function<circle, square>(&intersects);
+    std::optional<bool> optIntersects = intersections.invoke(circle1, square1);
+    @endcode
+    @tparam  return_t - return type of the functions, not void
     @author  Khrapov
     @date    16.02.2025
 
 **/
-template<auto method_ptr_t>
-    requires is_specialization_exist_v<double_dispatch_class_method_ptr_traits<method_ptr_t>>
-class double_dispatch_matrix final : public singleton<double_dispatch_matrix<method_ptr_t>>
+template<class return_t>
+class double_dispatch_matrix
 {
-    using class_method_ptr_traits_type = double_dispatch_class_method_ptr_traits<method_ptr_t>;
-
 public:
-    using base_type     = typename class_method_ptr_traits_type::class_type;
-    using return_type   = typename class_method_ptr_traits_type::return_type;
-    using function_type = std::function<return_type(const base_type& first, const base_type& second)>;
-
-    static_assert(std::derived_from<base_type, rtti_pure_base>);
+    using return_type = return_t;
 
     /**
-        @brief   Add a function to a matrix
-        @details If there was a function it will be overriden
-        @tparam  first_derived_t  - the first type for a double dispatching
-        @tparam  second_derived_t - the second type for a double dispatching, can be same as first_derived_t
-        @param   function         - a function that takes objects of types
-                                    first_derived_t and second_derived_t and returns return_type
+        @brief   Add a function of a pair of types, the types get their indices if they have none, see find_type_index()
+        @details A function of the same pair is replaced.
+        @tparam  first_t   - first type
+        @tparam  second_t  - second type, may be the same as first_t
+        @param   pFunction - function of the objects of the types
     **/
-    template<class first_derived_t, class second_derived_t>
-        requires(
-            std::is_base_of_v<typename double_dispatch_matrix<method_ptr_t>::base_type, first_derived_t>
-            && std::is_base_of_v<typename double_dispatch_matrix<method_ptr_t>::base_type, second_derived_t>)
-    void register_function(
-        std::function<return_type(const first_derived_t&, const second_derived_t&)> function) noexcept;
+    template<class first_t, class second_t>
+    void register_function(return_t (*pFunction)(const first_t&, const second_t&));
 
     /**
-        @brief  Call a function if there is any
-        @param  first  - first object
-        @param  second - second object
-        @return        - a return value if a function for these types found, std::nullopt otherwise
+        @brief  Get the index of a type
+        @param  id - id of the type
+        @return    - index or std::nullopt if the type has no function, see register_function()
     **/
-    std::optional<return_type> invoke(const base_type& first, const base_type& second);
+    std::optional<size_t> find_type_index(const class_id& id) const;
 
     /**
-        @brief  Check that for each registered type there is a match to all other types,
-                including the type itself, and that all these functions are valid. 
-        @return  - true if this symmetric matrix is complete
+        @brief  Get the index of a type
+        @tparam T - type
+        @return   - index or std::nullopt if the type has no function, see register_function()
+    **/
+    template<class T>
+    std::optional<size_t> find_type_index() const;
+
+    /**
+        @brief  Call the function of the types of two objects
+        @param  nFirstType  - index of the type of the first object, see find_type_index()
+        @param  pFirst      - first object
+        @param  nSecondType - index of the type of the second object
+        @param  pSecond     - second object
+        @return             - result of the function or std::nullopt if there is no function of the types
+    **/
+    std::optional<return_t> invoke(size_t nFirstType, const void* pFirst, size_t nSecondType, const void* pSecond)
+        const;
+
+    /**
+        @brief  Call the function of the types of two objects
+        @param  firstId  - id of the type of the first object
+        @param  pFirst   - first object
+        @param  secondId - id of the type of the second object
+        @param  pSecond  - second object
+        @return          - result of the function or std::nullopt if there is no function of the types
+    **/
+    std::optional<return_t> invoke(
+        const class_id& firstId,
+        const void*     pFirst,
+        const class_id& secondId,
+        const void*     pSecond) const;
+
+    /**
+        @brief  Call the function of the types of two objects
+        @tparam first_t  - first type
+        @tparam second_t - second type
+        @param  first    - first object
+        @param  second   - second object
+        @return          - result of the function or std::nullopt if there is no function of the types
+    **/
+    template<class first_t, class second_t>
+    std::optional<return_t> invoke(const first_t& first, const second_t& second) const;
+
+    /**
+        @brief  Check that each registered type has a function with every registered type, including itself
+        @return - true if the matrix is complete
     **/
     bool check_matrix_completeness() const noexcept;
 
 private:
-    /**
-        @brief  Get or create a function for two types
-        @param  first  - first type
-        @param  second - second type (can be same as the first type)
-        @return        - function
-    **/
-    function_type& get_function(const class_id& first, const class_id& second) noexcept;
+    using erased_function_type = void (*)();
+
+    // the function of a pair is stored once: its arguments are the objects of the row type and the column type
+    struct function_entry
+    {
+        return_t (*pCall)(erased_function_type pFunction, const void* pRow, const void* pColumn) = nullptr;
+        erased_function_type pFunction                                                           = nullptr;
+    };
 
 private:
-    std::unordered_map<class_id, std::unordered_map<class_id, function_type>> m_MatrixFunctions;
+    // the indices are given in the order of the registration from 0
+    template<class T>
+    size_t register_type();
+
+    template<class first_t, class second_t, bool bFirstIsColumn>
+    static return_t call(erased_function_type pFunction, const void* pRow, const void* pColumn);
+
+private:
+    std::unordered_map<class_id, size_t> m_TypeIndices;
+    triangular_vector<function_entry>    m_Functions;
 };
 
 } // namespace qx
