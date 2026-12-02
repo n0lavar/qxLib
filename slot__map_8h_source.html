@@ -397,7 +397,7 @@ $(function() {
 <div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;<span class="comment">        @param  other - mutable iterator</span></div>
 <div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;<span class="comment">    **/</span></div>
 <div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;    constexpr basic_iterator(<span class="keyword">const</span> basic_iterator&lt;!const_t&gt;&amp; other) noexcept</div>
-<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;        <a class="code" href="coalesce_8h.html#af141b284fe289dd9243ddad3f90ddb19">requires</a> const_t;</div>
+<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;        <a class="code" href="coalesce_8h.html#af141b284fe289dd9243ddad3f90ddb19">requires</a>(const_t);</div>
 <div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160; </div>
 <div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;    constexpr reference       operator*() <span class="keyword">const</span> noexcept;</div>
 <div class="line"><a name="l00332"></a><span class="lineno">  332</span>&#160;    constexpr pointer         operator-&gt;() <span class="keyword">const</span> noexcept;</div>

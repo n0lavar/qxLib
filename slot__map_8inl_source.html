@@ -457,7 +457,7 @@ $(function() {
 <div class="line"><a name="l00386"></a><span class="lineno">  386</span>&#160;<span class="keyword">template</span>&lt;slot_map_value_c T&gt;</div>
 <div class="line"><a name="l00387"></a><span class="lineno">  387</span>&#160;<span class="keyword">template</span>&lt;<span class="keywordtype">bool</span> const_t&gt;</div>
 <div class="line"><a name="l00388"></a><span class="lineno">  388</span>&#160;constexpr slot_map&lt;T&gt;::basic_iterator&lt;const_t&gt;::basic_iterator(<span class="keyword">const</span> basic_iterator&lt;!const_t&gt;&amp; other) noexcept</div>
-<div class="line"><a name="l00389"></a><span class="lineno">  389</span>&#160;    <a class="code" href="coalesce_8h.html#af141b284fe289dd9243ddad3f90ddb19">requires</a> const_t</div>
+<div class="line"><a name="l00389"></a><span class="lineno">  389</span>&#160;    <a class="code" href="coalesce_8h.html#af141b284fe289dd9243ddad3f90ddb19">requires</a>(const_t)</div>
 <div class="line"><a name="l00390"></a><span class="lineno">  390</span>&#160;    : m_pContainer(other.m_pContainer)</div>
 <div class="line"><a name="l00391"></a><span class="lineno">  391</span>&#160;    , m_nIndex(other.m_nIndex)</div>
 <div class="line"><a name="l00392"></a><span class="lineno">  392</span>&#160;{</div>
