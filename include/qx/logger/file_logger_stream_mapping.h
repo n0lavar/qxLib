@@ -150,6 +150,7 @@ private:
     std::byte* m_pData = nullptr;
 
     size_t m_nSize        = 0; // bytes written
+    size_t m_nFlushedSize = 0; // bytes written at the last flush
     size_t m_nCapacity    = 0; // mapped capacity in bytes
     size_t m_nGranularity = 0; // allocation granularity
 };

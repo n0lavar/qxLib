@@ -19,6 +19,10 @@
     #define QX_PERF_SCOPE(...) QX_EMPTY_MACRO
 #endif
 
+#ifndef QX_PERF_SCOPE_TAG
+    #define QX_PERF_SCOPE_TAG(...) QX_EMPTY_MACRO
+#endif
+
 #ifndef QX_PERF_FREE_MUTEX
     #define QX_PERF_FREE_MUTEX(name) std::mutex name
 #endif

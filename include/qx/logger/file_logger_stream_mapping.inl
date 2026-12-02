@@ -62,6 +62,7 @@ inline file_logger_stream_mapping::file_logger_stream_mapping(
     size_t       nInitialSize      = m_nSize < nDefaultStartSize ? nDefaultStartSize : m_nSize;
     nInitialSize                   = align_up_u64(nInitialSize, m_nGranularity);
 
+    m_nFlushedSize = m_nSize;
     remap_to_capacity(nInitialSize);
 }
 
@@ -76,6 +77,7 @@ inline file_logger_stream_mapping::file_logger_stream_mapping(file_logger_stream
 #endif
     std::swap(m_pData, other.m_pData);
     std::swap(m_nSize, other.m_nSize);
+    std::swap(m_nFlushedSize, other.m_nFlushedSize);
     std::swap(m_nCapacity, other.m_nCapacity);
     std::swap(m_nGranularity, other.m_nGranularity);
 }
@@ -95,9 +97,12 @@ inline file_logger_stream_mapping::~file_logger_stream_mapping() noexcept
     if (m_pData)
     {
 #if QX_WIN
+        FlushViewOfFile(m_pData, m_nSize);
+
         // No extended unmapping flags are needed.
         UnmapViewOfFile(m_pData); //-V2001
 #else
+        ::msync(m_pData, m_nSize, MS_SYNC);
         ::munmap(m_pData, static_cast<size_t>(m_nCapacity));
 #endif
         m_pData = nullptr;
@@ -159,16 +164,12 @@ inline void file_logger_stream_mapping::do_log(
 
 inline void file_logger_stream_mapping::do_flush()
 {
-    if (!m_pData || m_nSize == 0)
+    if (!m_pData || m_nSize == m_nFlushedSize)
         return;
 
-    // flush memory mapped data to the file
-#if QX_WIN
-    if (!FlushViewOfFile(m_pData, m_nSize))
-        return;
-#else
-    ::msync(m_pData, static_cast<size_t>(m_nSize), MS_SYNC);
-#endif
+    // The mapped pages are the file cache: readers already see them and the OS writes them even if the process
+    // crashes. Writing them to the disk is left to the destructor, as it blocks on disk I/O.
+    m_nFlushedSize = m_nSize;
 
 #if QX_WIN
     if (m_hFile != INVALID_HANDLE_VALUE)
@@ -176,13 +177,6 @@ inline void file_logger_stream_mapping::do_flush()
     if (m_Fd >= 0)
 #endif
     {
-        // update the file on disc
-#if QX_WIN
-        FlushFileBuffers(m_hFile);
-#else
-        ::fsync(m_Fd);
-#endif
-
         // notify the OS that file changed (makes editors such as VS Code to reload it)
 #if QX_WIN
         FILETIME ft;
