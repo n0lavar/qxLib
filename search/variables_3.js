@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['sort_5fcounting_5fmax_5fbuffer_5fsize_1862',['SORT_COUNTING_MAX_BUFFER_SIZE',['../sort_8h.html#ab74b64170d1e3cc3b559a8a3cba7b224',1,'qx']]]
+  ['priority_5fqueue_5fcompare_5fc_1903',['priority_queue_compare_c',['../addressable__priority__queue_8h.html#a3f805844fdaab8966024a4bbd349c9df',1,'qx']]]
 ];

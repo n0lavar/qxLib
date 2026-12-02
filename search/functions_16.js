@@ -1,5 +1,7 @@
 var searchData=
 [
-  ['width_1854',['width',['../classqx_1_1basic__rect.html#a298cb9e613419ea70bf467513ca07ce9',1,'qx::basic_rect']]],
-  ['write_1855',['write',['../classqx_1_1terminal__color.html#a8b451c1737e63bfe9a15d6e17b0d0737',1,'qx::terminal_color']]]
+  ['value_5fcomp_1891',['value_comp',['../classqx_1_1addressable__priority__queue.html#a5251fd3efec63edd06cf6fece01e83db',1,'qx::addressable_priority_queue']]],
+  ['vector2d_1892',['vector2d',['../classqx_1_1vector2d.html#a0b04f36ec1744b87308410f06747c034',1,'qx::vector2d::vector2d(size_type rows, size_type cols, const_pointer pData=nullptr)'],['../classqx_1_1vector2d.html#ae936ffc5d8451139b7d717b6a1a39991',1,'qx::vector2d::vector2d(size_type rows, size_type cols, const_reference data)']]],
+  ['vformat_1893',['vformat',['../classqx_1_1basic__string.html#a600a39e931344896c6d276bccc7bbb7d',1,'qx::basic_string']]],
+  ['view_1894',['view',['../classqx_1_1components.html#ab58fca48301662b665a0a9b71b3efa43',1,'qx::components::view(bool bIncludeDisabled=false) noexcept'],['../classqx_1_1components.html#a8ac89ed12bf10b3e84d2deebf790cee7',1,'qx::components::view(bool bIncludeDisabled=false) const noexcept']]]
 ];
