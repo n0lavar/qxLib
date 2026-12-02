@@ -386,7 +386,7 @@ constexpr bool slot_map<T>::slot::occupied() const noexcept
 template<slot_map_value_c T>
 template<bool const_t>
 constexpr slot_map<T>::basic_iterator<const_t>::basic_iterator(const basic_iterator<!const_t>& other) noexcept
-    requires const_t
+    requires(const_t)
     : m_pContainer(other.m_pContainer)
     , m_nIndex(other.m_nIndex)
 {

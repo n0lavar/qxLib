@@ -326,7 +326,7 @@ public:
         @param  other - mutable iterator
     **/
     constexpr basic_iterator(const basic_iterator<!const_t>& other) noexcept
-        requires const_t;
+        requires(const_t);
 
     constexpr reference       operator*() const noexcept;
     constexpr pointer         operator->() const noexcept;
