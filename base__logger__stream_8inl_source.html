@@ -157,68 +157,71 @@ $(function() {
 <div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    string_view                           svMessage)</div>
 <div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;{</div>
 <div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    QX_PERF_SCOPE(<span class="stringliteral">&quot;Log&quot;</span>);</div>
-<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
-<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    <span class="keywordflow">if</span> (m_bProtectLog)</div>
-<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        m_pMutex-&gt;lock();</div>
-<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
-<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    do_log(<a class="code" href="classqx_1_1category.html">category</a>, eVerbosity, threadId, messageTime, svFile, svFunction, nLine, svMessage);</div>
-<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
-<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;    <span class="keywordflow">if</span> (eVerbosity &gt;= m_eMinFlushVerbosity)</div>
-<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        <a class="code" href="classqx_1_1base__logger__stream.html#abe1ebfaa9fb68d7a7d2624766f608f6b">flush</a>();</div>
-<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
-<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    <span class="keywordflow">if</span> (m_bProtectLog)</div>
-<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        m_pMutex-&gt;unlock();</div>
-<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;}</div>
-<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
-<div class="line"><a name="l00102"></a><span class="lineno"><a class="line" href="classqx_1_1base__logger__stream.html#abe1ebfaa9fb68d7a7d2624766f608f6b">  102</a></span>&#160;<span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code" href="classqx_1_1base__logger__stream.html#abe1ebfaa9fb68d7a7d2624766f608f6b">base_logger_stream::flush</a>()</div>
-<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;{</div>
-<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    QX_PERF_SCOPE(<span class="stringliteral">&quot;Flush&quot;</span>);</div>
-<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
-<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    <span class="keywordflow">if</span> (m_bProtectLog)</div>
-<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        m_pMutex-&gt;lock();</div>
-<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160; </div>
-<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;    do_flush();</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    QX_PERF_SCOPE_TAG(<span class="stringliteral">&quot;Stream&quot;</span>, <a class="code" href="classqx_1_1rtti__root.html#a0e0f99118f2098b1311f4c3af8f2b45a">get_class_name_cstring</a>());</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    <span class="keywordflow">if</span> (m_bProtectLog)</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        m_pMutex-&gt;lock();</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    do_log(<a class="code" href="classqx_1_1category.html">category</a>, eVerbosity, threadId, messageTime, svFile, svFunction, nLine, svMessage);</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    <span class="keywordflow">if</span> (eVerbosity &gt;= m_eMinFlushVerbosity)</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <a class="code" href="classqx_1_1base__logger__stream.html#abe1ebfaa9fb68d7a7d2624766f608f6b">flush</a>();</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    <span class="keywordflow">if</span> (m_bProtectLog)</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        m_pMutex-&gt;unlock();</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;}</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
+<div class="line"><a name="l00103"></a><span class="lineno"><a class="line" href="classqx_1_1base__logger__stream.html#abe1ebfaa9fb68d7a7d2624766f608f6b">  103</a></span>&#160;<span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code" href="classqx_1_1base__logger__stream.html#abe1ebfaa9fb68d7a7d2624766f608f6b">base_logger_stream::flush</a>()</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;{</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;    QX_PERF_SCOPE(<span class="stringliteral">&quot;Flush&quot;</span>);</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    QX_PERF_SCOPE_TAG(<span class="stringliteral">&quot;Stream&quot;</span>, <a class="code" href="classqx_1_1rtti__root.html#a0e0f99118f2098b1311f4c3af8f2b45a">get_class_name_cstring</a>());</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;    <span class="keywordflow">if</span> (m_bProtectLog)</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        m_pMutex-&gt;lock();</div>
 <div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
-<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    <span class="keywordflow">if</span> (m_bProtectLog)</div>
-<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        m_pMutex-&gt;unlock();</div>
-<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;}</div>
-<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
-<div class="line"><a name="l00115"></a><span class="lineno"><a class="line" href="classqx_1_1base__logger__stream.html#a4b7766c935d598de4999b98709c214cb">  115</a></span>&#160;<span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code" href="classqx_1_1base__logger__stream.html#a4b7766c935d598de4999b98709c214cb">base_logger_stream::log_unconditionally_required</a>(</div>
-<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    <span class="keyword">const</span> <a class="code" href="classqx_1_1category.html">category</a>&amp;                       <a class="code" href="classqx_1_1category.html">category</a>,</div>
-<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;    verbosity                             eVerbosity,</div>
-<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    std::thread::id                       threadId,</div>
-<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;    std::chrono::system_clock::time_point messageTime,</div>
-<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;    string_view                           svFile,</div>
-<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;    string_view                           svFunction,</div>
-<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    <span class="keywordtype">int</span>                                   nLine) <span class="keyword">const</span> noexcept</div>
-<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;{</div>
-<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;}</div>
-<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160; </div>
-<div class="line"><a name="l00127"></a><span class="lineno"><a class="line" href="classqx_1_1base__logger__stream.html#a1d8899d6f5572384e5bbde837fbd76dd">  127</a></span>&#160;<span class="keyword">inline</span> cstring_view <a class="code" href="classqx_1_1base__logger__stream.html#a1d8899d6f5572384e5bbde837fbd76dd">base_logger_stream::to_utf8</a>(string_view svMessage)</div>
-<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;{</div>
-<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;<span class="preprocessor">#if QX_CONF_CHAR == QX_CHAR_T_CHAR</span></div>
-<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;    <span class="keywordflow">return</span> svMessage;</div>
-<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;<span class="preprocessor">#elif QX_CONF_CHAR == QX_CHAR_T_WCHAR_T</span></div>
-<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;    thread_local <a class="code" href="classqx_1_1basic__string.html">cstring</a> s_sUtf8;</div>
-<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;    <a class="code" href="string__converters_8h.html#ae79dd10cd509e56cb3f80db97b2b554d">string_to_uft8</a>(s_sUtf8, svMessage);</div>
-<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    <span class="keywordflow">return</span> { s_sUtf8.data(), s_sUtf8.size() };</div>
-<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;<span class="preprocessor">#else</span></div>
-<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;<span class="preprocessor">    #error Unsupported char type</span></div>
-<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;}</div>
-<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
-<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;} <span class="comment">// namespace qx</span></div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    do_flush();</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;    <span class="keywordflow">if</span> (m_bProtectLog)</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        m_pMutex-&gt;unlock();</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;}</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno"><a class="line" href="classqx_1_1base__logger__stream.html#a4b7766c935d598de4999b98709c214cb">  117</a></span>&#160;<span class="keyword">inline</span> <span class="keywordtype">bool</span> <a class="code" href="classqx_1_1base__logger__stream.html#a4b7766c935d598de4999b98709c214cb">base_logger_stream::log_unconditionally_required</a>(</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    <span class="keyword">const</span> <a class="code" href="classqx_1_1category.html">category</a>&amp;                       <a class="code" href="classqx_1_1category.html">category</a>,</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;    verbosity                             eVerbosity,</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;    std::thread::id                       threadId,</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;    std::chrono::system_clock::time_point messageTime,</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    string_view                           svFile,</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;    string_view                           svFunction,</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    <span class="keywordtype">int</span>                                   nLine) <span class="keyword">const</span> noexcept</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;{</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;}</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160; </div>
+<div class="line"><a name="l00129"></a><span class="lineno"><a class="line" href="classqx_1_1base__logger__stream.html#a1d8899d6f5572384e5bbde837fbd76dd">  129</a></span>&#160;<span class="keyword">inline</span> cstring_view <a class="code" href="classqx_1_1base__logger__stream.html#a1d8899d6f5572384e5bbde837fbd76dd">base_logger_stream::to_utf8</a>(string_view svMessage)</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;{</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;<span class="preprocessor">#if QX_CONF_CHAR == QX_CHAR_T_CHAR</span></div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;    <span class="keywordflow">return</span> svMessage;</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;<span class="preprocessor">#elif QX_CONF_CHAR == QX_CHAR_T_WCHAR_T</span></div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    thread_local <a class="code" href="classqx_1_1basic__string.html">cstring</a> s_sUtf8;</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;    <a class="code" href="string__converters_8h.html#ae79dd10cd509e56cb3f80db97b2b554d">string_to_uft8</a>(s_sUtf8, svMessage);</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;    <span class="keywordflow">return</span> { s_sUtf8.data(), s_sUtf8.size() };</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;<span class="preprocessor">#else</span></div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;<span class="preprocessor">    #error Unsupported char type</span></div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;<span class="preprocessor">#endif</span></div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;}</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;} <span class="comment">// namespace qx</span></div>
 <div class="ttc" id="acategory_8h_html_aa6ce57fc027b0e714c9b0b562fd6b0e3"><div class="ttname"><a href="category_8h.html#aa6ce57fc027b0e714c9b0b562fd6b0e3">QX_SET_FILE_CATEGORY</a></div><div class="ttdeci">#define QX_SET_FILE_CATEGORY(_category)</div><div class="ttdoc">Set the file category You can access this value via QX_GET_FILE_CATEGORY() This category will not be ...</div><div class="ttdef"><b>Definition:</b> <a href="category_8h_source.html#l00033">category.h:33</a></div></div>
-<div class="ttc" id="aclassqx_1_1base__logger__stream_html_a1d8899d6f5572384e5bbde837fbd76dd"><div class="ttname"><a href="classqx_1_1base__logger__stream.html#a1d8899d6f5572384e5bbde837fbd76dd">qx::base_logger_stream::to_utf8</a></div><div class="ttdeci">static cstring_view to_utf8(string_view svMessage)</div><div class="ttdoc">Encode a message as UTF-8 for a byte output.</div><div class="ttdef"><b>Definition:</b> <a href="base__logger__stream_8inl_source.html#l00127">base_logger_stream.inl:127</a></div></div>
-<div class="ttc" id="aclassqx_1_1base__logger__stream_html_a4b7766c935d598de4999b98709c214cb"><div class="ttname"><a href="classqx_1_1base__logger__stream.html#a4b7766c935d598de4999b98709c214cb">qx::base_logger_stream::log_unconditionally_required</a></div><div class="ttdeci">virtual bool log_unconditionally_required(const category &amp;category, verbosity eVerbosity, std::thread::id threadId, std::chrono::system_clock::time_point messageTime, string_view svFile, string_view svFunction, int nLine) const noexcept</div><div class="ttdoc">Returns true if this message should be processed by this stream even if the logger filters did not pa...</div><div class="ttdef"><b>Definition:</b> <a href="base__logger__stream_8inl_source.html#l00115">base_logger_stream.inl:115</a></div></div>
+<div class="ttc" id="aclassqx_1_1base__logger__stream_html_a1d8899d6f5572384e5bbde837fbd76dd"><div class="ttname"><a href="classqx_1_1base__logger__stream.html#a1d8899d6f5572384e5bbde837fbd76dd">qx::base_logger_stream::to_utf8</a></div><div class="ttdeci">static cstring_view to_utf8(string_view svMessage)</div><div class="ttdoc">Encode a message as UTF-8 for a byte output.</div><div class="ttdef"><b>Definition:</b> <a href="base__logger__stream_8inl_source.html#l00129">base_logger_stream.inl:129</a></div></div>
+<div class="ttc" id="aclassqx_1_1base__logger__stream_html_a4b7766c935d598de4999b98709c214cb"><div class="ttname"><a href="classqx_1_1base__logger__stream.html#a4b7766c935d598de4999b98709c214cb">qx::base_logger_stream::log_unconditionally_required</a></div><div class="ttdeci">virtual bool log_unconditionally_required(const category &amp;category, verbosity eVerbosity, std::thread::id threadId, std::chrono::system_clock::time_point messageTime, string_view svFile, string_view svFunction, int nLine) const noexcept</div><div class="ttdoc">Returns true if this message should be processed by this stream even if the logger filters did not pa...</div><div class="ttdef"><b>Definition:</b> <a href="base__logger__stream_8inl_source.html#l00117">base_logger_stream.inl:117</a></div></div>
 <div class="ttc" id="aclassqx_1_1base__logger__stream_html_a8ad932f31a74ad40b2fc28f1991808c4"><div class="ttname"><a href="classqx_1_1base__logger__stream.html#a8ad932f31a74ad40b2fc28f1991808c4">qx::base_logger_stream::get_pattern</a></div><div class="ttdeci">std::optional&lt; string_view &gt; get_pattern() const noexcept</div><div class="ttdoc">Get a message pattern if present.</div><div class="ttdef"><b>Definition:</b> <a href="base__logger__stream_8inl_source.html#l00073">base_logger_stream.inl:73</a></div></div>
 <div class="ttc" id="aclassqx_1_1base__logger__stream_html_a9799d9ae38740085a9e037108c4d5bff"><div class="ttname"><a href="classqx_1_1base__logger__stream.html#a9799d9ae38740085a9e037108c4d5bff">qx::base_logger_stream::set_pattern</a></div><div class="ttdeci">compile_pattern_result set_pattern(pattern_string_t sPattern) noexcept</div><div class="ttdoc">Set a message pattern that will be used for this stream.</div><div class="ttdef"><b>Definition:</b> <a href="base__logger__stream_8inl_source.html#l00063">base_logger_stream.inl:63</a></div></div>
 <div class="ttc" id="aclassqx_1_1base__logger__stream_html_aae7796b4f64ac842ffa1a0a0832f56e0"><div class="ttname"><a href="classqx_1_1base__logger__stream.html#aae7796b4f64ac842ffa1a0a0832f56e0">qx::base_logger_stream::log</a></div><div class="ttdeci">void log(const category &amp;category, verbosity eVerbosity, std::thread::id threadId, std::chrono::system_clock::time_point messageTime, string_view svFile, string_view svFunction, int nLine, string_view svMessage)</div><div class="ttdoc">Output to stream.</div><div class="ttdef"><b>Definition:</b> <a href="base__logger__stream_8inl_source.html#l00078">base_logger_stream.inl:78</a></div></div>
-<div class="ttc" id="aclassqx_1_1base__logger__stream_html_abe1ebfaa9fb68d7a7d2624766f608f6b"><div class="ttname"><a href="classqx_1_1base__logger__stream.html#abe1ebfaa9fb68d7a7d2624766f608f6b">qx::base_logger_stream::flush</a></div><div class="ttdeci">void flush()</div><div class="ttdoc">Flush the stream.</div><div class="ttdef"><b>Definition:</b> <a href="base__logger__stream_8inl_source.html#l00102">base_logger_stream.inl:102</a></div></div>
+<div class="ttc" id="aclassqx_1_1base__logger__stream_html_abe1ebfaa9fb68d7a7d2624766f608f6b"><div class="ttname"><a href="classqx_1_1base__logger__stream.html#abe1ebfaa9fb68d7a7d2624766f608f6b">qx::base_logger_stream::flush</a></div><div class="ttdeci">void flush()</div><div class="ttdoc">Flush the stream.</div><div class="ttdef"><b>Definition:</b> <a href="base__logger__stream_8inl_source.html#l00103">base_logger_stream.inl:103</a></div></div>
 <div class="ttc" id="aclassqx_1_1base__logger__stream_html_acf3969720605254845d066bcb9faddeb"><div class="ttname"><a href="classqx_1_1base__logger__stream.html#acf3969720605254845d066bcb9faddeb">qx::base_logger_stream::base_logger_stream</a></div><div class="ttdeci">base_logger_stream(const config &amp;streamConfig) noexcept</div><div class="ttdoc">base_logger_stream object constructor</div><div class="ttdef"><b>Definition:</b> <a href="base__logger__stream_8inl_source.html#l00056">base_logger_stream.inl:56</a></div></div>
 <div class="ttc" id="aclassqx_1_1basic__string_html"><div class="ttname"><a href="classqx_1_1basic__string.html">qx::basic_string</a></div><div class="ttdoc">String class.</div><div class="ttdef"><b>Definition:</b> <a href="string_8h_source.html#l00083">string.h:84</a></div></div>
 <div class="ttc" id="aclassqx_1_1category_html"><div class="ttname"><a href="classqx_1_1category.html">qx::category</a></div><div class="ttdoc">A category is a class that identifies a particular piece of code. This code can be located in differe...</div><div class="ttdef"><b>Definition:</b> <a href="category_8h_source.html#l00062">category.h:63</a></div></div>
+<div class="ttc" id="aclassqx_1_1rtti__root_html_a0e0f99118f2098b1311f4c3af8f2b45a"><div class="ttname"><a href="classqx_1_1rtti__root.html#a0e0f99118f2098b1311f4c3af8f2b45a">qx::rtti_root::get_class_name_cstring</a></div><div class="ttdeci">virtual qx::basic_string_view&lt; char &gt; get_class_name_cstring() const noexcept</div><div class="ttdoc">Get the name of the object's most-derived registered RTTI type.</div><div class="ttdef"><b>Definition:</b> <a href="rtti_8inl_source.html#l00066">rtti.inl:66</a></div></div>
 <div class="ttc" id="alogger__specifiers_8h_html_ab5e5ae72453bddba8b657fe657267db6"><div class="ttname"><a href="logger__specifiers_8h.html#ab5e5ae72453bddba8b657fe657267db6">qx::compile_pattern</a></div><div class="ttdeci">compile_pattern_result compile_pattern(basic_string&lt; char_t, traits_t &gt; &amp;sPattern) noexcept</div><div class="ttdoc">Compile an fmt pattern with named arguments into replacement fields.</div><div class="ttdef"><b>Definition:</b> <a href="logger__specifiers_8inl_source.html#l00048">logger_specifiers.inl:48</a></div></div>
 <div class="ttc" id="astring__converters_8h_html_ae79dd10cd509e56cb3f80db97b2b554d"><div class="ttname"><a href="string__converters_8h.html#ae79dd10cd509e56cb3f80db97b2b554d">qx::string_to_uft8</a></div><div class="ttdeci">void string_to_uft8(cstring &amp;out, string_view svText)</div><div class="ttdoc">Convert the engine string representation to UTF-8 bytes.</div><div class="ttdef"><b>Definition:</b> <a href="string__converters_8inl_source.html#l00200">string_converters.inl:200</a></div></div>
 <div class="ttc" id="astructqx_1_1base__logger__stream_1_1config_html"><div class="ttname"><a href="structqx_1_1base__logger__stream_1_1config.html">qx::base_logger_stream::config</a></div><div class="ttdef"><b>Definition:</b> <a href="base__logger__stream_8h_source.html#l00043">base_logger_stream.h:44</a></div></div>
