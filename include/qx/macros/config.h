@@ -118,4 +118,6 @@ _Pragma("GCC diagnostic pop");
     #define QX_MIN_SIZE_RELEASE 0
 #endif
 
-#define QX_WITH_DEBUG_INFO QX_DEBUG || QX_REL_WITH_DEBUG_INFO
+#ifndef QX_WITH_DEBUG_INFO
+    #define QX_WITH_DEBUG_INFO QX_DEBUG || QX_REL_WITH_DEBUG_INFO
+#endif
