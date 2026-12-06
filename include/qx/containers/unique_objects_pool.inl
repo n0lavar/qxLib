@@ -96,8 +96,6 @@ template<class T>
 template<class U>
 inline typename unique_objects_pool<T>::token unique_objects_pool<T>::get_or_create(U&& value) noexcept
 {
-    QX_PERF_SCOPE();
-
     token result;
 
     std::unique_lock lock(m_UniqueObjectsPoolMutex);
@@ -125,8 +123,6 @@ inline typename unique_objects_pool<T>::token unique_objects_pool<T>::get_or_cre
 template<class T>
 inline void unique_objects_pool<T>::shrink()
 {
-    QX_PERF_SCOPE();
-
     if (m_bAutoShrink)
         return;
 
@@ -152,8 +148,6 @@ inline void unique_objects_pool<T>::shrink()
 template<class T>
 inline size_t unique_objects_pool<T>::size() const
 {
-    QX_PERF_SCOPE();
-
     std::shared_lock lock(m_UniqueObjectsPoolMutex);
     return m_Pool.size();
 }
@@ -161,16 +155,12 @@ inline size_t unique_objects_pool<T>::size() const
 template<class T>
 inline bool unique_objects_pool<T>::empty() const
 {
-    QX_PERF_SCOPE();
-
     return size() == 0;
 }
 
 template<class T>
 inline void unique_objects_pool<T>::increase_counter(u64 nId) noexcept
 {
-    QX_PERF_SCOPE();
-
     std::unique_lock lock(m_UniqueObjectsPoolMutex);
     data_by_id&      set = m_Pool.template get<id_tag>();
     if (auto it = set.find(nId); it != set.end())
@@ -187,8 +177,6 @@ inline void unique_objects_pool<T>::increase_counter(u64 nId) noexcept
 template<class T>
 inline void unique_objects_pool<T>::decrease_counter(u64 nId) noexcept
 {
-    QX_PERF_SCOPE();
-
     std::unique_lock lock(m_UniqueObjectsPoolMutex);
     data_by_id&      set = m_Pool.template get<id_tag>();
     if (auto it = set.find(nId); it != set.end())
@@ -212,8 +200,6 @@ inline void unique_objects_pool<T>::decrease_counter(u64 nId) noexcept
 template<class T>
 inline const T& unique_objects_pool<T>::get_value(u64 nId) noexcept
 {
-    QX_PERF_SCOPE();
-
     std::shared_lock lock(m_UniqueObjectsPoolMutex);
     data_by_id&      set = m_Pool.template get<id_tag>();
 

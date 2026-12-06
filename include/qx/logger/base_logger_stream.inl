@@ -85,9 +85,6 @@ inline void base_logger_stream::log(
     int                                   nLine,
     string_view                           svMessage)
 {
-    QX_PERF_SCOPE("Log");
-    QX_PERF_SCOPE_TAG("Stream", get_class_name_cstring());
-
     if (m_bProtectLog)
         m_pMutex->lock();
 
@@ -102,9 +99,6 @@ inline void base_logger_stream::log(
 
 inline void base_logger_stream::flush()
 {
-    QX_PERF_SCOPE("Flush");
-    QX_PERF_SCOPE_TAG("Stream", get_class_name_cstring());
-
     if (m_bProtectLog)
         m_pMutex->lock();
 

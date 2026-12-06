@@ -9,7 +9,6 @@
 #pragma once
 
 #include <qx/category.h>
-#include <qx/internal/perf_scope.h>
 #include <qx/macros/suppress_warnings.h>
 #include <qx/typedefs.h>
 
@@ -174,9 +173,9 @@ private:
 private:
     const bool m_bAutoShrink = true;
 
-    QX_PERF_SHARED_MUTEX(m_UniqueObjectsPoolMutex);
-    values_set m_Pool;
-    u64        m_nCurrentId = 1;
+    mutable std::shared_mutex m_UniqueObjectsPoolMutex;
+    values_set                m_Pool;
+    u64                       m_nCurrentId = 1;
 };
 
 } // namespace qx

@@ -10,7 +10,6 @@
 
 #include <qx/category.h>
 #include <qx/containers/string/string_converters.h>
-#include <qx/internal/perf_scope.h>
 #include <qx/logger/logger_specifiers.h>
 #include <qx/rtti/rtti.h>
 #include <qx/verbosity.h>

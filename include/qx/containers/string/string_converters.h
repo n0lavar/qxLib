@@ -13,7 +13,6 @@
 #include <qx/containers/string/string.h>
 #include <qx/containers/string/string_literal.h>
 #include <qx/containers/string/string_view.h>
-#include <qx/internal/perf_scope.h>
 #include <qx/windows.h>
 
 #include <codecvt>

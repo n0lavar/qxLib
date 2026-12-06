@@ -14,8 +14,6 @@ namespace qx
 
 inline void to_wstring(wstring& out, cstring_view stringView, const std::locale& locale)
 {
-    QX_PERF_SCOPE();
-
     if (stringView.empty())
     {
         out.clear();
@@ -64,8 +62,6 @@ inline wstring_view to_wstring(wstring_view stringView, const std::locale& local
 
 inline void to_cstring(cstring& out, wstring_view stringView, const std::locale& locale)
 {
-    QX_PERF_SCOPE();
-
     if (stringView.empty())
     {
         out.clear();
@@ -157,8 +153,6 @@ inline string to_string(wstring_view stringView, const std::locale& locale)
 
 inline void utf8_to_string(string& out, cstring_view utf8)
 {
-    QX_PERF_SCOPE();
-
 #if QX_CONF_CHAR == QX_CHAR_T_CHAR
     out = utf8;
 #elif QX_CONF_CHAR == QX_CHAR_T_WCHAR_T

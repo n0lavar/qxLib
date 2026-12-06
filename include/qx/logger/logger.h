@@ -248,11 +248,11 @@ public:
     logger_string_pool* _get_string_pool() noexcept;
 
 private:
-    QX_PERF_SHARED_MUTEX(m_StreamsMutex);
-    std::vector<logger_sbo> m_Streams;
+    mutable std::shared_mutex m_StreamsMutex;
+    std::vector<logger_sbo>   m_Streams;
 
-    QX_PERF_SHARED_MUTEX(m_RegisteredCategoriesMutex);
-    category_data_map m_RegisteredCategories;
+    mutable std::shared_mutex m_RegisteredCategoriesMutex;
+    category_data_map         m_RegisteredCategories;
 
     logger_string_pool m_StringsPool;
 
