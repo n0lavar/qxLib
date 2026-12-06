@@ -10,6 +10,7 @@
 
 #include <qx/containers/flags.h>
 #include <qx/logger/fwrite_logger_stream.h>
+#include <qx/macros/config.h>
 #include <qx/macros/details/macro_user_message.h>
 #include <qx/memory/sbo_poly.h>
 #include <qx/patterns/singleton.h>
@@ -32,7 +33,7 @@
 
 /**
     @brief Log message
-    @param eVerbosity - message verbosity 
+    @param eVerbosity - message verbosity
     @param ...        - user message and its format args. the format string should be without QXT
 **/
 #define QX_LOG(eVerbosity, ...) QX_LOG_C(QX_GET_FILE_CATEGORY(), eVerbosity __VA_OPT__(, ) __VA_ARGS__)
@@ -269,7 +270,7 @@ QX_FLAGS_ENUM_CLASS(logger::message_necessity_type);
     @date    19.08.2021
 
 **/
-class logger_singleton final : public singleton<logger_singleton>
+class QX_API logger_singleton final : public singleton<logger_singleton>
 {
 public:
     logger& get_logger() noexcept;
@@ -283,8 +284,25 @@ inline logger& logger_singleton::get_logger() noexcept
     return m_Logger;
 }
 
-// Change this variable to override the logger instance used in QX_LOG macros
-inline logger* g_pGlobalLogger = nullptr;
+namespace details
+{
+
+QX_API inline logger*& get_exported_logger() noexcept
+{
+    static logger* s_pLogger = nullptr;
+    return s_pLogger;
+}
+
+} // namespace details
+
+/**
+    @brief Override the logger instance used in QX_LOG macros
+    @param pLogger - logger to use, nullptr to use the logger of logger_singleton
+**/
+inline void set_logger(logger* pLogger) noexcept
+{
+    details::get_exported_logger() = pLogger;
+}
 
 /**
     @brief  Get the logger instance used in QX_LOG macros
@@ -292,7 +310,8 @@ inline logger* g_pGlobalLogger = nullptr;
 **/
 inline logger& get_logger() noexcept
 {
-    return g_pGlobalLogger ? *g_pGlobalLogger : logger_singleton::get_instance().get_logger();
+    logger* pLogger = details::get_exported_logger();
+    return pLogger ? *pLogger : logger_singleton::get_instance().get_logger();
 }
 
 } // namespace qx

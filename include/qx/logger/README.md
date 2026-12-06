@@ -152,7 +152,7 @@ class my_logger final
 my_logger& logger = my_logger::get_instance();
 logger.reset();
 // set it up...
-qx::g_pGlobalLogger = &logger;
+qx::set_logger(&logger);
 ```
 
 ## Stream performance comparison

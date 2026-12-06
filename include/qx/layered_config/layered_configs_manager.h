@@ -12,11 +12,13 @@
 #include <qx/algo/sort.h>
 #include <qx/containers/string/string_converters.h>
 #include <qx/logger/logger.h>
+#include <qx/macros/config.h>
 #include <qx/patterns/singleton.h>
 
 #include <any>
 #include <expected>
 #include <functional>
+#include <map>
 #include <unordered_map>
 
 namespace qx
@@ -62,7 +64,7 @@ struct layered_config_variable_info
     @date    17.05.2026
 
 **/
-class layered_configs_manager final : public singleton<layered_configs_manager>
+class QX_API layered_configs_manager final : public singleton<layered_configs_manager>
 {
     template<class T>
     friend class layered_config_variable_builder;

@@ -8,10 +8,7 @@
 **/
 #pragma once
 
-#include <memory>
-#include <mutex>
 #include <type_traits>
-#include <vector>
 
 namespace qx
 {
@@ -39,53 +36,12 @@ private:
 
 /**
 
-    @class   singletons_manager
-    @brief   The class provides a solution to the fiasco static deinitialization for qx::singleton
-             by storing all singletons in one place and removing them in the reverse order of addition.
-    @author  Khrapov
-    @date    18.09.2025
-
-**/
-class singletons_manager
-{
-    template<class T, class... dependencies_t>
-        requires(std::is_base_of_v<base_singleton, dependencies_t> && ...)
-    friend class singleton;
-
-public:
-    singletons_manager(const singletons_manager&)                  = delete;
-    singletons_manager(singletons_manager&&)                       = delete;
-    const singletons_manager& operator=(const singletons_manager&) = delete;
-    const singletons_manager& operator=(singletons_manager&&)      = delete;
-
-private:
-    singletons_manager() noexcept = default;
-    ~singletons_manager() noexcept;
-
-    /**
-        @brief  Returns singletons manager instance
-        @return  - singletons manager instance
-    **/
-    static singletons_manager& get_instance() noexcept;
-
-    /**
-        @brief Add a new singleton
-        @note  Thread safe
-        @param pSingleton - new singleton
-    **/
-    void add(std::unique_ptr<base_singleton> pSingleton) noexcept;
-
-private:
-    std::mutex                                   m_SingletonsMutex;
-    std::vector<std::unique_ptr<base_singleton>> m_Singletons;
-};
-
-/**
-
     @class   singleton
     @brief   Inherit the necessary singleton class from this 
     @details You can override init() and a destructor to control object creation and destruction events.
-             You can use multiple inheritance with this class, but T must be final.
+             The singletons are destroyed in the reverse order of their creation, so a singleton is destroyed
+             before its dependencies. You can use multiple inheritance with this class, but T must be final.
+             The instance is one per process if T is exported, see QX_API.
     @tparam  T              - singleton type
     @tparam  dependencies_t - singleton dependencies, they will be initialized before this one,
                               unless they have already been initialized

@@ -13,6 +13,7 @@
 #include <qx/asserts/error_context_stream.h>
 #include <qx/containers/string/format_string.h>
 #include <qx/logger/logger.h>
+#include <qx/macros/config.h>
 #include <qx/macros/details/macro_user_message.h>
 #include <qx/windows.h>
 
@@ -54,7 +55,7 @@ enum class assert_type
     @date    4.01.2026
 
 **/
-class asserts_manager final : public singleton<asserts_manager>
+class QX_API asserts_manager final : public singleton<asserts_manager>
 {
 public:
     using exit_func      = std::function<void(const category& category, assert_type eAssertType)>;

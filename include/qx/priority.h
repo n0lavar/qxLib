@@ -10,6 +10,7 @@
 
 #include <qx/containers/flags.h>
 #include <qx/hash.h>
+#include <qx/macros/config.h>
 #include <qx/typedefs.h>
 
 #include <atomic>
@@ -75,15 +76,27 @@ public:
     constexpr auto operator<(const time_ordered_priority_key& other) const noexcept;
 
 private:
-    static inline std::atomic_size_t s_nIdCounter { 0 };
-    priority                         m_ePriority = priority::normal;
-    size_t                           m_nId       = 0;
+    /**
+        @brief  Get the counter of the key ids
+        @return - counter, one per process if qxLib is shared, see QX_API
+    **/
+    QX_API static std::atomic_size_t& get_id_counter() noexcept;
+
+private:
+    priority m_ePriority = priority::normal;
+    size_t   m_nId       = 0;
 };
 
 inline time_ordered_priority_key::time_ordered_priority_key(priority ePriority) noexcept
     : m_ePriority(ePriority)
-    , m_nId(++s_nIdCounter)
+    , m_nId(++get_id_counter())
 {
+}
+
+inline std::atomic_size_t& time_ordered_priority_key::get_id_counter() noexcept
+{
+    static std::atomic_size_t s_nIdCounter { 0 };
+    return s_nIdCounter;
 }
 
 inline priority time_ordered_priority_key::get_priority() const noexcept

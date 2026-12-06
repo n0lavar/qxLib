@@ -121,3 +121,15 @@ _Pragma("GCC diagnostic pop");
 #ifndef QX_WITH_DEBUG_INFO
     #define QX_WITH_DEBUG_INFO QX_DEBUG || QX_REL_WITH_DEBUG_INFO
 #endif
+
+//----------------------------------- linkage ----------------------------------
+
+#ifndef QX_API
+    /**
+        @brief   Export macro of the entities of qxLib that must be one per process, such as the singletons
+        @details Empty by default: each executable and shared library has its own copy. To share them, one library
+                 defines QX_API as its export macro and includes their headers, the other binaries define it as the
+                 import macro.
+    **/
+    #define QX_API
+#endif
