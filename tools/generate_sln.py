@@ -30,14 +30,10 @@ def run_cmake(cpp_compiler_flags: str,
               cmake_generator: str,
               arch: str,
               toolchain_file: Optional[str],
-              tests: bool,
-              tests_debug_breaks: bool,
-              benchmarks: bool
+              tests_debug_breaks: bool
               ) -> int:
 
-    cmake_flags += " -DQX_GENERATE_TESTS=" + ("1" if tests else "0")
     cmake_flags += " -DTEST_DEBUG_BREAKS=" + ("1" if tests_debug_breaks else "0")
-    cmake_flags += " -DGENERATE_BENCHMARKS=" + ("1" if benchmarks else "0")
 
     cmake_command: List[str] = [
         "cmake",
@@ -65,9 +61,7 @@ def create_parser():
     parser.add_argument("--toolchain_file", help="Path to a CMake toolchain file")
     parser.add_argument("--cmake_generator", default="Visual Studio 18 2026")
     parser.add_argument("--arch", default="x64")
-    parser.add_argument("--tests-qx-lib", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--tests_debug_breaks", action=argparse.BooleanOptionalAction, default=True)
-    parser.add_argument("--benchmarks", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--cmake_flags", default="")
     parser.add_argument("--cpp_compiler_flags", default="")
     return parser
@@ -89,12 +83,14 @@ def main(args) -> int:
         cmake_generator=args.cmake_generator,
         arch=args.arch,
         toolchain_file=toolchain_file,
-        tests=args.tests_qx_lib,
-        tests_debug_breaks=args.tests_debug_breaks,
-        benchmarks=args.benchmarks
+        tests_debug_breaks=args.tests_debug_breaks
     )
 
 
 if __name__ == "__main__":
-    args = create_parser().parse_args()
+    parser = create_parser()
+    parser.add_argument("--tests-qx-lib", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--benchmarks", action=argparse.BooleanOptionalAction, default=True)
+    args = parser.parse_args()
+    args.cmake_flags += f" -DQX_GENERATE_TESTS={int(args.tests_qx_lib)} -DGENERATE_BENCHMARKS={int(args.benchmarks)}"
     sys.exit(main(args))
