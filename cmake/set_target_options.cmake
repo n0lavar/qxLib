@@ -62,10 +62,9 @@ function(set_target_options _target)
                 -Wno-microsoft-template-shadow # 4456 - 'identifier' is shadowed by a template parameter
                 -Wno-unsafe-buffer-usage # clang-p2996 f17c8d6 crashes with an access violation on this analysis (assert/logger tests)
                 -Wno-global-constructors # namespace scope objects with non-trivial constructors: gtest/benchmark registration and the engine's static registries
-                -Wno-exit-time-destructors # their destruction is deliberate too: ordered singletons_manager shutdown and per-module type registries
+                -Wno-exit-time-destructors # their destruction is deliberate too: singletons destroyed in the reverse order of creation and per-module type registries
                 -Wno-logical-op-parentheses # && binds tighter than || always, mixed operators without parentheses are unambiguous and readable
                 -Wno-covered-switch-default # defensive 'default' for out-of-range enum values read from files is intentional (GL converters)
-                -Wno-unique-object-duplication # header-defined singletons/thread_local caches: the build is static-only, so no per-DLL copies can occur; a real DLL build needs an export layer, not per-site fixes
                 -Wno-missing-designated-field-initializers # omitting fields in designated initializers is deliberate 'empty = absent' style (empty formatter/payload/children), defaults are meaningful
                 -Wno-ctad-maybe-unsupported # CTAD for std locks is the project style; libstdc++ does not mark them as CTAD-ready
 
