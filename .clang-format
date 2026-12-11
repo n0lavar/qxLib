@@ -1,4 +1,4 @@
-﻿---
+---
 BasedOnStyle: Google
 AccessModifierOffset: '-4'
 AlignAfterOpenBracket: AlwaysBreak
