@@ -46,7 +46,28 @@ Optional:
 + [google benchmark](https://github.com/google/benchmark.git) (if you want to run benchmarks)
 + [fmt](https://github.com/fmtlib/fmt.git) (`qx::string` formatting. by default it uses `std::format`, but `fmt` is way faster)
 + [boost](https://github.com/boostorg/boost.git) (`qx::unique_objects_pool` only)
-  
+
+## Usage
+
+The library is header only: add `include` to the include directories of your project, or add the library by `add_subdirectory()` and link the CMake target `qxLib`.
+
+### Sharing between DLLs
+
+By default each executable and DLL has its own copy of the singletons, e.g. of the logger and the asserts manager. If a process consists of several binaries using qxLib, they can share one copy. This is optional and needs one DLL that exports it:
+
+```cpp
+// qx_shared.cpp
+#include <qx/exports.h>
+```
+
+```cmake
+add_library(qxShared SHARED qx_shared.cpp)
+target_link_libraries(qxShared PUBLIC qxLib)
+target_compile_definitions(qxShared PRIVATE "QX_API=__declspec(dllexport)" INTERFACE "QX_API=__declspec(dllimport)")
+```
+
+All the binaries of the process must link this DLL.
+
 ## License
 
 `qxLib` is available under the MIT License. See LICENSE.txt.

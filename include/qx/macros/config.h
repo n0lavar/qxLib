@@ -128,8 +128,8 @@ _Pragma("GCC diagnostic pop");
     /**
         @brief   Export macro of the entities of qxLib that must be one per process, such as the singletons
         @details Empty by default: each executable and shared library has its own copy. To share them, one library
-                 defines QX_API as its export macro and includes their headers, the other binaries define it as the
-                 import macro.
+                 defines QX_API as its export macro and includes qx/exports.h in a cpp file, the other binaries define
+                 it as the import macro.
     **/
     #define QX_API
 #endif
