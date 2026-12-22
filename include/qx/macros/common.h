@@ -87,6 +87,11 @@
 #define QX_FORCE_INLINE QX_DETAILS_FORCE_INLINE
 
 /**
+    @brief Never inline this function
+**/
+#define QX_NO_INLINE QX_DETAILS_NO_INLINE
+
+/**
     @brief   Add __VA_ARGS__ count to the preprocessor prefix
     @details It supports up to 32 arguments, ranging from 0 (empty parentheses).
     @param   prefix - preprocessor prefix

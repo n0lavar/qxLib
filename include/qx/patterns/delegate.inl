@@ -13,6 +13,18 @@ namespace qx
 namespace details
 {
 
+/**
+    @brief   Make an alive marker of a delegate
+    @details Not a template and never inlined, so the marker refers only to the code of the library that exports qxLib
+             (see QX_API): a delegate may outlive the library that has subscribed to it first.
+    @param   pDelegate - delegate
+    @return            - pointer to the delegate, expires with it
+**/
+QX_API QX_NO_INLINE inline std::shared_ptr<void*> make_delegate_alive_marker(void* pDelegate)
+{
+    return std::make_shared<void*>(pDelegate);
+}
+
 template<class return_t, class function_t>
 class base_invoker
 {
@@ -359,12 +371,12 @@ destruction_callback base_delegate<derived_t, return_t, args_t...>::add_destruct
     add_function(key, std::move(value));
 
     if (!m_pDelegateAliveMarker)
-        m_pDelegateAliveMarker = std::make_shared<base_delegate*>(this);
+        m_pDelegateAliveMarker = make_delegate_alive_marker(this);
 
     return [key, pDelegateAliveMarker = std::weak_ptr(m_pDelegateAliveMarker)]()
     {
         if (const auto pDelegate = pDelegateAliveMarker.lock())
-            (*pDelegate)->remove(key);
+            static_cast<base_delegate*>(*pDelegate)->remove(key);
     };
 }
 

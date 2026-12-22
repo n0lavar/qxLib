@@ -9,6 +9,8 @@
 #pragma once
 
 #include <qx/destruction_callback.h>
+#include <qx/macros/common.h>
+#include <qx/macros/config.h>
 #include <qx/macros/static_assert.h>
 #include <qx/meta/concepts.h>
 #include <qx/priority.h>
@@ -309,7 +311,7 @@ private:
     std::flat_map<time_ordered_priority_key, std::weak_ptr<const void>> m_WeakSubscriptions;
 
     // in case a delegate was destroyed before a destruction callback
-    std::shared_ptr<base_delegate*> m_pDelegateAliveMarker;
+    std::shared_ptr<void*> m_pDelegateAliveMarker;
 };
 
 } // namespace details

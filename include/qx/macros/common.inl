@@ -46,6 +46,12 @@ constexpr call_before_main_invoker<lambda_t>::call_before_main_invoker(lambda_t 
     #define QX_DETAILS_FORCE_INLINE inline
 #endif
 
+#if QX_MSVC_COMPATIBLE
+    #define QX_DETAILS_NO_INLINE __declspec(noinline)
+#else
+    #define QX_DETAILS_NO_INLINE __attribute__((noinline))
+#endif
+
 // clang-format off
 #define QX_DETAILS_PRIVATE_APPEND_VA_ARG_COUNT(prefix, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, count, ...) prefix##count
 
