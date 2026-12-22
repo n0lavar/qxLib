@@ -67,7 +67,7 @@ struct layered_config_variable_info
 class QX_API layered_configs_manager final : public singleton<layered_configs_manager>
 {
     template<class T>
-    friend class layered_config_variable_builder;
+    friend class layered_config_variable;
 
 public:
     /**
@@ -187,7 +187,7 @@ public:
 
 private:
     /**
-        @brief  Add a variable to the manager. Called from variable builders
+        @brief  Add a variable to the manager. Called from variables
         @tparam T             - type of variable
         @param  svRuntimeName - runtime name of variable
         @param  data          - information about variable
@@ -198,6 +198,12 @@ private:
         string_view                                  svRuntimeName,
         const details::layered_config_variable_data& data,
         T                                            defaultValue) noexcept;
+
+    /**
+        @brief Remove a variable with all its values from the manager. Called from variables
+        @param svRuntimeName - runtime name of variable
+    **/
+    void remove_variable(string_view svRuntimeName) noexcept;
 
 private:
     string              m_sAppDescription;

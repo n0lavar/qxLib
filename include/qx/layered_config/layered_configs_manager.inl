@@ -379,4 +379,11 @@ void layered_configs_manager::add_variable(
     m_DefaultVariables[svRuntimeName] = typename details::layered_config_variable_type<T>::type(defaultValue);
 }
 
+inline void layered_configs_manager::remove_variable(string_view svRuntimeName) noexcept
+{
+    m_Variables.erase(svRuntimeName);
+    m_DefaultVariables.erase(svRuntimeName);
+    m_VariableData.erase(svRuntimeName);
+}
+
 } // namespace qx

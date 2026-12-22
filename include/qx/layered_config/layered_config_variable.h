@@ -10,6 +10,7 @@
 
 #include <qx/containers/string/format.h>
 #include <qx/layered_config/layered_configs_manager.h>
+#include <qx/macros/copyable_movable.h>
 #include <qx/meta/type_strings.h>
 
 namespace qx
@@ -22,6 +23,8 @@ namespace qx
              (default value, environment variable, command line argument, runtime get()/set()).
     @details Supposed to be created using layered_config_variable_builder and stored as a global variable or constant
              (in case you don't want to change it at runtime).
+             It's registered in layered_configs_manager while it exists, so a shared library with variables may be
+             unloaded.
     @tparam  T - variable type
     @author  Khrapov
     @date    17.05.2026
@@ -30,10 +33,14 @@ namespace qx
 template<class T>
 class layered_config_variable
 {
+    QX_NONCOPYMOVABLE(layered_config_variable);
+
     template<class U>
     friend class layered_config_variable_builder;
 
 public:
+    ~layered_config_variable() noexcept;
+
     /**
         @brief  Get variable value.
                 If the variable is not set in any layer or has invalid value, the default value will be returned.
@@ -49,7 +56,16 @@ public:
     constexpr std::expected<void, layered_configs_manager::set_error> set(T value) noexcept;
 
 private:
-    constexpr layered_config_variable() noexcept = default;
+    /**
+        @brief layered_config_variable object constructor
+        @param svRuntimeName - runtime name of variable
+        @param data          - information about variable
+        @param defaultValue  - default variable value
+    **/
+    layered_config_variable(
+        string_view                                  svRuntimeName,
+        const details::layered_config_variable_data& data,
+        T                                            defaultValue) noexcept;
 
 private:
     T           m_DefaultValue;
