@@ -11,6 +11,9 @@
 #include <qx/macros/config.h>
 #include <qx/typedefs.h>
 
+#include <cstddef>
+#include <type_traits>
+
 namespace qx
 {
 
