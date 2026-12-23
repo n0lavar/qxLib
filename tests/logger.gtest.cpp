@@ -21,9 +21,14 @@
 #include <qx/logger/file_logger_stream_ofstream.h>
 #include <qx/logger/fwrite_logger_stream.h>
 #include <qx/logger/logger.h>
+#include <qx/logger/memory_logger_stream.h>
 
 #include <filesystem>
+#include <mutex>
 #include <regex>
+#include <thread>
+#include <unordered_map>
+#include <vector>
 
 #if QX_WIN
     #include <fcntl.h>
@@ -61,7 +66,8 @@ static_assert(qx::sbo_poly_fittable_types_v<
               qx::file_logger_stream_ofstream,
               qx::fwrite_logger_stream,
               qx::debugger_logger_stream,
-              qx::error_context_stream>);
+              qx::error_context_stream,
+              qx::memory_logger_stream>);
 
 constexpr qx::string_view k_svLogsDirectory = QXT("./");
 constexpr qx::string_view k_svFilePrefix    = QXT("logger_output_test");
@@ -74,6 +80,13 @@ const qx::string& get_log_file_name()
 {
     static auto s_sLogFileName = qx::string(k_svLogsDirectory) + k_svFilePrefix + k_svFileExtension;
     return s_sLogFileName;
+}
+
+std::vector<qx::logger_message> take_memory_stream_messages()
+{
+    qx::logger&      logger = qx::get_logger();
+    std::unique_lock lock(logger.get_streams_mutex());
+    return logger.get_stream<qx::memory_logger_stream>()->take_messages();
 }
 
 } // namespace
@@ -339,6 +352,27 @@ struct fwrite_colors : base_cout
     }
 };
 
+struct memory : base_traits
+{
+    static void set_up()
+    {
+        qx::get_logger().add_stream(qx::memory_logger_stream());
+    }
+
+    static qx::string get_content()
+    {
+        qx::string sContent;
+        for (const qx::logger_message& message : take_memory_stream_messages())
+            sContent += message.sMessage;
+
+        return sContent;
+    }
+
+    static void tear_down()
+    {
+    }
+};
+
 struct default_constructed : base_cout
 {
     static constexpr bool bResetTestOnStart = false;
@@ -363,7 +397,8 @@ using implementations_type = ::testing::Types<
     traits::cout,
     traits::fwrite,
     traits::cout_colors,
-    traits::fwrite_colors>;
+    traits::fwrite_colors,
+    traits::memory>;
 
 template<class traits_t>
 class logger_output_test : public ::testing::Test

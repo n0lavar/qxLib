@@ -13,7 +13,7 @@ Features:
   If no category is specified, the default category `CatDefault` is used.  
   You can also specify a category manually using `QX_LOG_C`, which will override the file category.
 - Multiple streams and extensibility:  
-  You can add multiple streams to your logger, including ones provided by the library (output to standard output, to a file, and to the debug window in your IDE) or custom ones. You can also override the global logger used by `QX_LOG` with your own implementation.
+  You can add multiple streams to your logger, including ones provided by the library (output to standard output, to a file, to memory, and to the debug window in your IDE) or custom ones. You can also override the global logger used by `QX_LOG` with your own implementation.
 - Per-category settings: filtering and formatting:  
   Messages can be filtered on two levels: using compile-time or runtime verbosity.  
   - The first parameter is specified in each category using `set_verbosity()` (default value is `qx::verbosity::log`) and allows filtering a message before the program even runs. By setting the `QX_CONF_COMPILE_TIME_VERBOSITY` macro to `qx::verbosity::none`, you can completely remove all logging traces from the program, including string literals;
@@ -38,7 +38,7 @@ Features:
   A lot of attention is paid to system performance.
     - Allocations:  
       - The logger uses a pool of preallocated strings for messages; allocation only occurs if there are not enough strings;
-      - During logging, neither the logger nor its streams (provided by the library) allocate memory;
+      - During logging, neither the logger nor its streams (provided by the library) allocate memory, except for `qx::memory_logger_stream`;
       - User callbacks also have an option to avoid allocations.
     - Using small buffer object optimization for polymorphic objects (`qx::sbo_poly`), all streams are stored cache-locally in a single `std::vector`, even though they are different objects;
     - Streams implement memory mapping for the file logger and `fwrite` output for standard output. While on Linux all streams have roughly the same performance, on MSVC these approaches significantly improve performance compared to `ofstream` and `cout` streams;
