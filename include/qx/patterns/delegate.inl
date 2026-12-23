@@ -215,7 +215,9 @@ void base_delegate<derived_t, return_t, args_t...>::clear() noexcept
             *m_optCallables);
     }
 
-    m_AddedDuringExecution.clear();
+    // destroyed last, as the captured objects may use this delegate in their destructors
+    const container_type addedCallables = std::exchange(m_AddedDuringExecution, {});
+
     m_nSize = 0;
     m_WeakSubscriptions.clear();
     apply_execution_changes(true);
@@ -224,19 +226,21 @@ void base_delegate<derived_t, return_t, args_t...>::clear() noexcept
 template<class derived_t, class return_t, class... args_t>
 void base_delegate<derived_t, return_t, args_t...>::clear_dead() noexcept
 {
-    for (auto it = m_WeakSubscriptions.begin(); it != m_WeakSubscriptions.end();)
-    {
-        if (it->second.expired())
+    std::vector<delegate_token_type> deadTokens;
+    std::erase_if(
+        m_WeakSubscriptions,
+        [&deadTokens](const auto& pair)
         {
-            const delegate_token_type token = it->first;
-            it                              = m_WeakSubscriptions.erase(it);
-            remove_function(token);
-        }
-        else
-        {
-            ++it;
-        }
-    }
+            const bool bDead = pair.second.expired();
+            if (bDead)
+                deadTokens.push_back(pair.first);
+
+            return bDead;
+        });
+
+    // after the iteration, as the captured objects may use this delegate in their destructors
+    for (const delegate_token_type& token : deadTokens)
+        remove_function(token);
 }
 
 template<class derived_t, class return_t, class... args_t>
@@ -331,9 +335,14 @@ return_t base_delegate<derived_t, return_t, args_t...>::execute_internal(
 template<class derived_t, class return_t, class... args_t>
 bool base_delegate<derived_t, return_t, args_t...>::remove_function(delegate_token_type token) noexcept
 {
+    // destroyed last, as the captured objects may use this delegate in their destructors
+    function_type function;
+
     // isn't executed yet
-    if (m_AddedDuringExecution.erase(token) == 1)
+    if (const auto it = m_AddedDuringExecution.find(token); it != m_AddedDuringExecution.end())
     {
+        function = std::exchange(it->second.function, {});
+        m_AddedDuringExecution.erase(it);
         --m_nSize;
         return true;
     }
@@ -362,8 +371,6 @@ bool base_delegate<derived_t, return_t, args_t...>::remove_function(delegate_tok
     pEntry->bRemoved = true;
     --m_nSize;
 
-    // destroyed last, as the captured objects may use this delegate in their destructors
-    function_type function;
     if (m_nExecutions == 0)
         function = std::exchange(pEntry->function, {});
 
@@ -447,18 +454,30 @@ void base_delegate<derived_t, return_t, args_t...>::apply_execution_changes(bool
     if (m_nExecutions > 0)
         return;
 
+    // destroyed last, as the captured objects may use this delegate in their destructors
+    std::vector<callable_entry> removedCallables;
+
     if (m_optCallables)
     {
-        if (const single_value_type* pSingle = std::get_if<single_value_type>(&*m_optCallables))
+        if (single_value_type* pSingle = std::get_if<single_value_type>(&*m_optCallables))
         {
             if (pSingle->second.bRemoved)
+            {
+                if (pSingle->second.function)
+                    removedCallables.push_back({ .function = std::exchange(pSingle->second.function, {}) });
+
                 m_optCallables.reset();
+            }
         }
         else
         {
             container_type& container = std::get<container_type>(*m_optCallables);
             if (bEraseRemoved)
             {
+                for (auto&& [key, entry] : container)
+                    if (entry.bRemoved && entry.function)
+                        removedCallables.push_back({ .function = std::exchange(entry.function, {}) });
+
                 std::erase_if(
                     container,
                     [](const auto& pair)

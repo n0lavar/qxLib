@@ -986,6 +986,162 @@ TEST(delegate, destruction_callback_during_execution)
     EXPECT_EQ(delegate.size(), 1);
 }
 
+// removes its callables in the destructor
+struct subscriber
+{
+    std::vector<qx::destruction_callback> callbacks;
+};
+
+TEST(delegate, remove_in_destructor_of_captured_object)
+{
+    qx::delegate<void()> delegate;
+    std::vector<int>     calls;
+
+    auto pSubscriber = std::make_shared<subscriber>();
+    for (int i = 0; i < 3; ++i)
+    {
+        pSubscriber->callbacks.push_back(delegate.add_destruction_callback(
+            [&calls, i]()
+            {
+                calls.push_back(i);
+            }));
+    }
+
+    // owns the subscriber, so its callables are removed when this one is destroyed after the execution
+    std::optional<qx::destruction_callback> optOwner;
+    optOwner = delegate.add_destruction_callback(
+        [&optOwner, pSubscriber]()
+        {
+            optOwner.reset();
+        });
+
+    const std::weak_ptr<subscriber> pWeakSubscriber = pSubscriber;
+    pSubscriber.reset();
+
+    delegate.execute();
+    EXPECT_EQ(calls, (std::vector { 0, 1, 2 }));
+    EXPECT_TRUE(pWeakSubscriber.expired());
+    EXPECT_TRUE(delegate.empty());
+
+    calls.clear();
+    delegate.execute();
+    EXPECT_TRUE(calls.empty());
+}
+
+TEST(delegate, remove_added_in_destructor_of_captured_object)
+{
+    qx::delegate<void()> delegate;
+    int                  nCalls      = 0;
+    auto                 pSubscriber = std::make_shared<subscriber>();
+
+    delegate.add_token(
+        [&]()
+        {
+            if (!pSubscriber)
+                return;
+
+            for (int i = 0; i < 4; ++i)
+            {
+                pSubscriber->callbacks.push_back(delegate.add_destruction_callback(
+                    [&nCalls]()
+                    {
+                        ++nCalls;
+                    }));
+            }
+
+            const qx::delegate_token_type owner = delegate.add_token(
+                [pOwned = std::move(pSubscriber)]()
+                {
+                });
+            EXPECT_EQ(delegate.size(), 6);
+            EXPECT_TRUE(delegate.remove(owner));
+            EXPECT_EQ(delegate.size(), 1);
+        });
+
+    delegate.execute();
+    delegate.execute();
+    EXPECT_EQ(nCalls, 0);
+    EXPECT_EQ(delegate.size(), 1);
+}
+
+TEST(delegate, clear_in_destructor_of_captured_object)
+{
+    qx::delegate<void()> delegate;
+    int                  nCalls      = 0;
+    auto                 pSubscriber = std::make_shared<subscriber>();
+
+    const auto AddCallables = [&]()
+    {
+        for (int i = 0; i < 4; ++i)
+        {
+            pSubscriber->callbacks.push_back(delegate.add_destruction_callback(
+                [&nCalls]()
+                {
+                    ++nCalls;
+                }));
+        }
+    };
+
+    AddCallables();
+    delegate.add_token(
+        [&]()
+        {
+            AddCallables();
+            delegate.add_token(
+                [pOwned = std::move(pSubscriber)]()
+                {
+                });
+            delegate.clear();
+        });
+
+    delegate.execute();
+    EXPECT_EQ(nCalls, 4);
+    EXPECT_TRUE(delegate.empty());
+
+    delegate.execute();
+    EXPECT_EQ(nCalls, 4);
+}
+
+TEST(delegate, clear_dead_in_destructor_of_captured_object)
+{
+    qx::delegate<void()> delegate;
+    int                  nCalls      = 0;
+    auto                 pSubscriber = std::make_shared<subscriber>();
+    auto                 pOwnerAlive = std::make_shared<int>();
+    const auto           pAlive      = std::make_shared<int>();
+
+    const auto AddCall = [&nCalls]()
+    {
+        ++nCalls;
+    };
+
+    // die with the subscriber, i.e. while the subscription of its owner is removed
+    std::vector<std::shared_ptr<int>> objects;
+    for (int i = 0; i < 4; ++i)
+    {
+        objects.push_back(std::make_shared<int>());
+        delegate.add_weak(std::weak_ptr(objects.back()), AddCall);
+    }
+
+    pSubscriber->callbacks.push_back(delegate.add_destruction_callback(AddCall));
+    delegate.add_weak(
+        std::weak_ptr(pOwnerAlive),
+        [pOwned = std::move(pSubscriber), objects_ = std::move(objects)]()
+        {
+        });
+    delegate.add_weak(std::weak_ptr(pAlive), AddCall);
+
+    pOwnerAlive.reset();
+    delegate.clear_dead();
+
+    // the objects have died after the search for the dead ones, so they may be still counted
+    delegate.clear_dead();
+    EXPECT_EQ(delegate.size(), 1);
+
+    delegate.execute();
+    EXPECT_EQ(nCalls, 1);
+}
+
 TEST(delegate, add_during_execution)
 {
     qx::delegate<void()>                 delegate;
