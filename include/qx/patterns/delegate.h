@@ -20,6 +20,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <variant>
 
 namespace qx
@@ -98,7 +99,7 @@ public:
     using function_type = std::function<return_t(args_t...)>;
 
 private:
-    // a callable removed during an execution is marked and erased after the outermost execution ends
+    // a removed callable is only marked: it may be executed right now, and the erasure goes through all the callables
     struct callable_entry
     {
         function_type function;
@@ -299,8 +300,9 @@ private:
 
     /**
         @brief Apply the changes made during the executions after the outermost one ends
+        @param bEraseRemoved - true to erase the removed callables, false to leave them marked
     **/
-    void apply_execution_changes() noexcept;
+    void apply_execution_changes(bool bEraseRemoved) noexcept;
 
 private:
     data_type      m_optCallables;

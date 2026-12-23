@@ -218,7 +218,7 @@ void base_delegate<derived_t, return_t, args_t...>::clear() noexcept
     m_AddedDuringExecution.clear();
     m_nSize = 0;
     m_WeakSubscriptions.clear();
-    apply_execution_changes();
+    apply_execution_changes(true);
 }
 
 template<class derived_t, class return_t, class... args_t>
@@ -277,7 +277,7 @@ return_t base_delegate<derived_t, return_t, args_t...>::execute_internal(
         [this]()
         {
             --m_nExecutions;
-            apply_execution_changes();
+            apply_execution_changes(true);
         });
 
     if (const single_value_type* pSingle = std::get_if<single_value_type>(&*m_optCallables))
@@ -342,7 +342,8 @@ bool base_delegate<derived_t, return_t, args_t...>::remove_function(delegate_tok
         return false;
 
     // a callable may be executed right now, so it's only marked
-    callable_entry* pEntry = nullptr;
+    callable_entry* pEntry  = nullptr;
+    size_t          nStored = 1;
     if (single_value_type* pSingle = std::get_if<single_value_type>(&*m_optCallables))
     {
         pEntry = pSingle->first == token ? &pSingle->second : nullptr;
@@ -352,6 +353,7 @@ bool base_delegate<derived_t, return_t, args_t...>::remove_function(delegate_tok
         container_type& container = std::get<container_type>(*m_optCallables);
         const auto      it        = container.find(token);
         pEntry                    = it != container.end() ? &it->second : nullptr;
+        nStored                   = container.size();
     }
 
     if (!pEntry || pEntry->bRemoved)
@@ -359,7 +361,14 @@ bool base_delegate<derived_t, return_t, args_t...>::remove_function(delegate_tok
 
     pEntry->bRemoved = true;
     --m_nSize;
-    apply_execution_changes();
+
+    // destroyed last, as the captured objects may use this delegate in their destructors
+    function_type function;
+    if (m_nExecutions == 0)
+        function = std::exchange(pEntry->function, {});
+
+    // an erasure goes through all the callables, so it's done when most of them are removed
+    apply_execution_changes(m_nSize * 2 < nStored);
     return true;
 }
 
@@ -433,7 +442,7 @@ void base_delegate<derived_t, return_t, args_t...>::add_weak(
 }
 
 template<class derived_t, class return_t, class... args_t>
-void base_delegate<derived_t, return_t, args_t...>::apply_execution_changes() noexcept
+void base_delegate<derived_t, return_t, args_t...>::apply_execution_changes(bool bEraseRemoved) noexcept
 {
     if (m_nExecutions > 0)
         return;
@@ -448,15 +457,18 @@ void base_delegate<derived_t, return_t, args_t...>::apply_execution_changes() no
         else
         {
             container_type& container = std::get<container_type>(*m_optCallables);
-            std::erase_if(
-                container,
-                [](const auto& pair)
-                {
-                    return pair.second.bRemoved;
-                });
+            if (bEraseRemoved)
+            {
+                std::erase_if(
+                    container,
+                    [](const auto& pair)
+                    {
+                        return pair.second.bRemoved;
+                    });
 
-            if (container.empty())
-                m_optCallables.reset();
+                if (container.empty())
+                    m_optCallables.reset();
+            }
         }
     }
 
