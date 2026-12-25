@@ -75,6 +75,7 @@ $(function() {
 <div class="contents">
 <div class="textblock"><code>#include &lt;<a class="el" href="flags_8h_source.html">qx/containers/flags.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="fwrite__logger__stream_8h_source.html">qx/logger/fwrite_logger_stream.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="config_8h_source.html">qx/macros/config.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="macro__user__message_8h_source.html">qx/macros/details/macro_user_message.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="sbo__poly_8h_source.html">qx/memory/sbo_poly.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="singleton_8h_source.html">qx/patterns/singleton.h</a>&gt;</code><br />
@@ -111,6 +112,9 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a705af1656bed66d325b0471e7379d998"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="logger_8h.html#a705af1656bed66d325b0471e7379d998">qx::set_logger</a> (logger *pLogger) noexcept</td></tr>
+<tr class="memdesc:a705af1656bed66d325b0471e7379d998"><td class="mdescLeft">&#160;</td><td class="mdescRight">Override the logger instance used in QX_LOG macros.  <a href="logger_8h.html#a705af1656bed66d325b0471e7379d998">More...</a><br /></td></tr>
+<tr class="separator:a705af1656bed66d325b0471e7379d998"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3feb5ccf05cba22a551d6e4523139448"><td class="memItemLeft" align="right" valign="top">logger &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="logger_8h.html#a3feb5ccf05cba22a551d6e4523139448">qx::get_logger</a> () noexcept</td></tr>
 <tr class="memdesc:a3feb5ccf05cba22a551d6e4523139448"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the logger instance used in QX_LOG macros.  <a href="logger_8h.html#a3feb5ccf05cba22a551d6e4523139448">More...</a><br /></td></tr>
 <tr class="separator:a3feb5ccf05cba22a551d6e4523139448"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -157,7 +161,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="logger_8h_source.html#l00038">38</a> of file <a class="el" href="logger_8h_source.html">logger.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="logger_8h_source.html#l00039">39</a> of file <a class="el" href="logger_8h_source.html">logger.h</a>.</p>
 
 </div>
 </div>
@@ -203,7 +207,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="logger_8h_source.html#l00031">31</a> of file <a class="el" href="logger_8h_source.html">logger.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="logger_8h_source.html#l00032">32</a> of file <a class="el" href="logger_8h_source.html">logger.h</a>.</p>
 
 </div>
 </div>
@@ -249,7 +253,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="logger_8h_source.html#l00046">46</a> of file <a class="el" href="logger_8h_source.html">logger.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="logger_8h_source.html#l00047">47</a> of file <a class="el" href="logger_8h_source.html">logger.h</a>.</p>
 
 </div>
 </div>
@@ -280,7 +284,43 @@ Functions</h2></td></tr>
 <p>Get the logger instance used in QX_LOG macros. </p>
 <dl class="section return"><dt>Returns</dt><dd>- logger instance </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="logger_8h_source.html#l00293">293</a> of file <a class="el" href="logger_8h_source.html">logger.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="logger_8h_source.html#l00311">311</a> of file <a class="el" href="logger_8h_source.html">logger.h</a>.</p>
+
+</div>
+</div>
+<a id="a705af1656bed66d325b0471e7379d998"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a705af1656bed66d325b0471e7379d998">&#9670;&nbsp;</a></span>set_logger()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void qx::set_logger </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classqx_1_1logger.html">logger</a> *&#160;</td>
+          <td class="paramname"><em>pLogger</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Override the logger instance used in QX_LOG macros. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">pLogger</td><td>- logger to use, nullptr to use the logger of logger_singleton </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="logger_8h_source.html#l00302">302</a> of file <a class="el" href="logger_8h_source.html">logger.h</a>.</p>
 
 </div>
 </div>

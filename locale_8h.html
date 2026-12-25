@@ -72,7 +72,12 @@ $(function() {
 <div class="title">locale.h File Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;locale&gt;</code><br />
+<div class="textblock"><code>#include &lt;<a class="el" href="config_8h_source.html">qx/macros/config.h</a>&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;locale&gt;</code><br />
+<code>#include &lt;mutex&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 <code>#include &lt;<a class="el" href="locale_8inl_source.html">qx/containers/string/locale.inl</a>&gt;</code><br />
 </div>
 <p><a href="locale_8h_source.html">Go to the source code of this file.</a></p>
@@ -129,7 +134,7 @@ Functions</h2></td></tr>
 <p>Get the default locale used by string converters. </p>
 <dl class="section return"><dt>Returns</dt><dd>- locale retained until the next call to set_locale </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00077">77</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00141">141</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
 
 </div>
 </div>
@@ -159,7 +164,7 @@ Functions</h2></td></tr>
 <p>Get the cached character conversion facet for the default locale. </p>
 <dl class="section return"><dt>Returns</dt><dd>- facet retained until the next call to set_locale </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00082">82</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00146">146</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
 
 </div>
 </div>
@@ -188,14 +193,14 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Set the locale used by string converters by default. </p>
-<p>Call only when no other thread is accessing the locale or its facet. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Call only when no other thread is accessing the locale or its facet. If qxLib is shared (see QX_API), the locale is set in all executables and shared libraries using qxLib, including the ones loaded later. A locale without a name can't be recreated in the other binaries, so it's set only in the calling one. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">locale</td><td>- locale whose character facet is used for conversion </td></tr>
   </table>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00072">72</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00125">125</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
 
 </div>
 </div>

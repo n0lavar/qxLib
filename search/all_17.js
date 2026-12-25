@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['width_977',['width',['../classqx_1_1basic__rect.html#a298cb9e613419ea70bf467513ca07ce9',1,'qx::basic_rect']]],
-  ['windows_2eh_978',['windows.h',['../windows_8h.html',1,'']]],
-  ['write_979',['write',['../classqx_1_1terminal__color.html#a8b451c1737e63bfe9a15d6e17b0d0737',1,'qx::terminal_color']]]
+  ['width_989',['width',['../classqx_1_1basic__rect.html#a298cb9e613419ea70bf467513ca07ce9',1,'qx::basic_rect']]],
+  ['windows_2eh_990',['windows.h',['../windows_8h.html',1,'']]],
+  ['write_991',['write',['../classqx_1_1terminal__color.html#a8b451c1737e63bfe9a15d6e17b0d0737',1,'qx::terminal_color']]]
 ];

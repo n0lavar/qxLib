@@ -83,82 +83,151 @@ $(function() {
 <div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
 <div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">namespace </span>details</div>
 <div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;{</div>
-<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
-<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">inline</span> <span class="keyword">auto</span>&amp; get_locale_state()</div>
-<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;{</div>
-<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;    <span class="keyword">struct </span>locale_state</div>
-<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;    {</div>
-<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="preprocessor">#if QX_STRING_USE_CRT_LOCALE</span></div>
-<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        <span class="keyword">struct </span>crt_locale_deleter</div>
-<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        {</div>
-<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;            <span class="keywordtype">void</span> operator()(_locale_t localeValue) <span class="keyword">const</span> noexcept</div>
-<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;            {</div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;                <span class="keywordflow">if</span> (localeValue)</div>
-<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;                    _free_locale(localeValue);</div>
-<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;            }</div>
-<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;        };</div>
-<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
-<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        <span class="keyword">using</span> crt_locale_ptr = std::unique_ptr&lt;std::remove_pointer_t&lt;_locale_t&gt;, crt_locale_deleter&gt;;</div>
-<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
-<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        locale_state()</div>
-<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        {</div>
-<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;            set(locale);</div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        }</div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        <span class="keywordtype">void</span> set(<span class="keyword">const</span> std::locale&amp; value)</div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        {</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment">/**</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment">    @brief Name of the default locale and the functions setting it in the binaries using qxLib</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="comment">**/</span></div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="structqx_1_1details_1_1locale__binaries.html">   19</a></span>&#160;<span class="keyword">struct </span><a class="code" href="structqx_1_1details_1_1locale__binaries.html">locale_binaries</a></div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;{</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;    std::mutex                         mutex;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;    std::string                        sName = std::locale().name();</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;    std::vector&lt;void (*)(<span class="keyword">const</span> <span class="keywordtype">char</span>*)&gt; setters;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;};</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment">/**</span></div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="comment">    @brief  Get the name of the default locale and the functions setting it in the binaries</span></div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">    @return - one per process if qxLib is shared, see QX_API</span></div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment">**/</span></div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="locale_8inl.html#a249e2c82751369839ec9386e3374858c">   30</a></span>&#160;<a class="code" href="config_8h.html#a8d3152342a5e0921189e56d5b36beabd">QX_API</a> <span class="keyword">inline</span> <a class="code" href="structqx_1_1details_1_1locale__binaries.html">locale_binaries</a>&amp; <a class="code" href="locale_8inl.html#a249e2c82751369839ec9386e3374858c">get_locale_binaries</a>()</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;{</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;    <span class="keyword">static</span> <a class="code" href="structqx_1_1details_1_1locale__binaries.html">locale_binaries</a> s_Binaries;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;    <span class="keywordflow">return</span> s_Binaries;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;}</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">inline</span> <span class="keyword">auto</span>&amp; get_locale_state()</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;{</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    <span class="keyword">struct </span>locale_state</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;    {</div>
 <div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="preprocessor">#if QX_STRING_USE_CRT_LOCALE</span></div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;            <span class="comment">// On Windows, libc++ queries and switches the C locale for each character,</span></div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;            <span class="comment">// causing contention on the CRT locale lock. The default named locale can</span></div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;            <span class="comment">// instead use explicit CRT locale conversions without changing thread locale.</span></div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            <span class="comment">// These convert single bytes, not UTF-8 sequences; behavior for every CRT</span></div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            <span class="comment">// locale has not been verified. Explicit, custom and classic locales, or</span></div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;            <span class="comment">// failure to create the CRT locale, fall back to the C++ facet.</span></div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;            <span class="keyword">const</span> std::string sName = value.name();</div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;            crt_locale_ptr    crtValue;</div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;            <span class="keywordflow">if</span> (sName != <span class="stringliteral">&quot;*&quot;</span> &amp;&amp; sName != <span class="stringliteral">&quot;C&quot;</span>)</div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;                crtValue.reset(_create_locale(LC_CTYPE, sName.c_str()));</div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;            locale = value;</div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            facet  = &amp;std::use_facet&lt;std::ctype&lt;wchar_t&gt;&gt;(locale);</div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="preprocessor">#if QX_STRING_USE_CRT_LOCALE</span></div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;            crtLocale = std::move(crtValue);</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <span class="keyword">struct </span>crt_locale_deleter</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;            <span class="keywordtype">void</span> operator()(_locale_t localeValue) <span class="keyword">const</span> noexcept</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;                <span class="keywordflow">if</span> (localeValue)</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;                    _free_locale(localeValue);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;            }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        };</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keyword">using</span> crt_locale_ptr = std::unique_ptr&lt;std::remove_pointer_t&lt;_locale_t&gt;, crt_locale_deleter&gt;;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        locale_state()</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        {</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;            set(locale);</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        }</div>
 <div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        }</div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        std::locale                locale = std::locale();</div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        <span class="keyword">const</span> std::ctype&lt;wchar_t&gt;* facet  = &amp;std::use_facet&lt;std::ctype&lt;wchar_t&gt;&gt;(locale);</div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="preprocessor">#if QX_STRING_USE_CRT_LOCALE</span></div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        crt_locale_ptr crtLocale;</div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    };</div>
-<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
-<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    <span class="keyword">static</span> locale_state s_State;</div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    <span class="keywordflow">return</span> s_State;</div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;}</div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
-<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;} <span class="comment">// namespace details</span></div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
-<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="locale_8h.html#abefc32321e3ee4f5cc73ee6634edf55d">   72</a></span>&#160;<span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code" href="locale_8h.html#abefc32321e3ee4f5cc73ee6634edf55d">set_locale</a>(<span class="keyword">const</span> std::locale&amp; locale)</div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;{</div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    details::get_locale_state().set(locale);</div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;}</div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
-<div class="line"><a name="l00077"></a><span class="lineno"><a class="line" href="locale_8h.html#a381ae58d924700337cb932693ed3a613">   77</a></span>&#160;<span class="keyword">inline</span> <span class="keyword">const</span> std::locale&amp; <a class="code" href="locale_8h.html#a381ae58d924700337cb932693ed3a613">get_locale</a>()</div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;{</div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;    <span class="keywordflow">return</span> details::get_locale_state().locale;</div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;}</div>
-<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
-<div class="line"><a name="l00082"></a><span class="lineno"><a class="line" href="locale_8h.html#a9116f14b132c743766c4b4adbab83b75">   82</a></span>&#160;<span class="keyword">inline</span> <span class="keyword">const</span> std::ctype&lt;wchar_t&gt;&amp; <a class="code" href="locale_8h.html#a9116f14b132c743766c4b4adbab83b75">get_locale_facet</a>()</div>
-<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;{</div>
-<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    <span class="keywordflow">return</span> *details::get_locale_state().facet;</div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;}</div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
-<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;} <span class="comment">// namespace qx</span></div>
-<div class="ttc" id="alocale_8h_html_a381ae58d924700337cb932693ed3a613"><div class="ttname"><a href="locale_8h.html#a381ae58d924700337cb932693ed3a613">qx::get_locale</a></div><div class="ttdeci">const std::locale &amp; get_locale()</div><div class="ttdoc">Get the default locale used by string converters.</div><div class="ttdef"><b>Definition:</b> <a href="locale_8inl_source.html#l00077">locale.inl:77</a></div></div>
-<div class="ttc" id="alocale_8h_html_a9116f14b132c743766c4b4adbab83b75"><div class="ttname"><a href="locale_8h.html#a9116f14b132c743766c4b4adbab83b75">qx::get_locale_facet</a></div><div class="ttdeci">const std::ctype&lt; wchar_t &gt; &amp; get_locale_facet()</div><div class="ttdoc">Get the cached character conversion facet for the default locale.</div><div class="ttdef"><b>Definition:</b> <a href="locale_8inl_source.html#l00082">locale.inl:82</a></div></div>
-<div class="ttc" id="alocale_8h_html_abefc32321e3ee4f5cc73ee6634edf55d"><div class="ttname"><a href="locale_8h.html#abefc32321e3ee4f5cc73ee6634edf55d">qx::set_locale</a></div><div class="ttdeci">void set_locale(const std::locale &amp;locale)</div><div class="ttdoc">Set the locale used by string converters by default.</div><div class="ttdef"><b>Definition:</b> <a href="locale_8inl_source.html#l00072">locale.inl:72</a></div></div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordtype">void</span> set(<span class="keyword">const</span> std::locale&amp; value)</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;<span class="preprocessor">#if QX_STRING_USE_CRT_LOCALE</span></div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            <span class="comment">// On Windows, libc++ queries and switches the C locale for each character,</span></div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            <span class="comment">// causing contention on the CRT locale lock. The default named locale can</span></div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            <span class="comment">// instead use explicit CRT locale conversions without changing thread locale.</span></div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <span class="comment">// These convert single bytes, not UTF-8 sequences; behavior for every CRT</span></div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            <span class="comment">// locale has not been verified. Explicit, custom and classic locales, or</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            <span class="comment">// failure to create the CRT locale, fall back to the C++ facet.</span></div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            <span class="keyword">const</span> std::string sName = value.name();</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            crt_locale_ptr    crtValue;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            <span class="keywordflow">if</span> (sName != <span class="stringliteral">&quot;*&quot;</span> &amp;&amp; sName != <span class="stringliteral">&quot;C&quot;</span>)</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                crtValue.reset(_create_locale(LC_CTYPE, sName.c_str()));</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;<span class="preprocessor">#endif</span></div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            locale = value;</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            facet  = &amp;std::use_facet&lt;std::ctype&lt;wchar_t&gt;&gt;(locale);</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="preprocessor">#if QX_STRING_USE_CRT_LOCALE</span></div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            crtLocale = std::move(crtValue);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;<span class="preprocessor">#endif</span></div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        }</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        std::locale                locale = std::locale();</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        <span class="keyword">const</span> std::ctype&lt;wchar_t&gt;* facet  = &amp;std::use_facet&lt;std::ctype&lt;wchar_t&gt;&gt;(locale);</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;<span class="preprocessor">#if QX_STRING_USE_CRT_LOCALE</span></div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        crt_locale_ptr crtLocale;</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;<span class="preprocessor">#endif</span></div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    };</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    <span class="keyword">static</span> locale_state s_State;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;    <span class="keywordflow">return</span> s_State;</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;}</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;<span class="comment">/**</span></div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;<span class="comment">    @brief Set the default locale of this binary</span></div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;<span class="comment">    @param pszName - name of the locale</span></div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;<span class="comment">**/</span></div>
+<div class="line"><a name="l00094"></a><span class="lineno"><a class="line" href="locale_8inl.html#a3881a3086aea2ddc335cf486d0a20cd5">   94</a></span>&#160;<span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code" href="locale_8inl.html#a3881a3086aea2ddc335cf486d0a20cd5">set_binary_locale</a>(<span class="keyword">const</span> <span class="keywordtype">char</span>* pszName)</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;{</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    get_locale_state().set(std::locale(pszName));</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;}</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;<span class="comment"></span> </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;<span class="comment">/**</span></div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;<span class="comment">    @brief Registers the binary while it&#39;s loaded, so its locale follows set_locale of the other binaries</span></div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;<span class="comment">**/</span></div>
+<div class="line"><a name="l00102"></a><span class="lineno"><a class="line" href="structqx_1_1details_1_1locale__binary__registration.html">  102</a></span>&#160;<span class="keyword">struct </span><a class="code" href="structqx_1_1details_1_1locale__binary__registration.html">locale_binary_registration</a></div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;{</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    <a class="code" href="structqx_1_1details_1_1locale__binary__registration.html">locale_binary_registration</a>()</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;    {</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;        <a class="code" href="structqx_1_1details_1_1locale__binaries.html">locale_binaries</a>&amp; binaries = <a class="code" href="locale_8inl.html#a249e2c82751369839ec9386e3374858c">get_locale_binaries</a>();</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        std::lock_guard  lock(binaries.mutex);</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        binaries.setters.push_back(&amp;<a class="code" href="locale_8inl.html#a3881a3086aea2ddc335cf486d0a20cd5">set_binary_locale</a>);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        <a class="code" href="locale_8inl.html#a3881a3086aea2ddc335cf486d0a20cd5">set_binary_locale</a>(binaries.sName.c_str());</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;    ~<a class="code" href="structqx_1_1details_1_1locale__binary__registration.html">locale_binary_registration</a>()</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;    {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <a class="code" href="structqx_1_1details_1_1locale__binaries.html">locale_binaries</a>&amp; binaries = <a class="code" href="locale_8inl.html#a249e2c82751369839ec9386e3374858c">get_locale_binaries</a>();</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        std::lock_guard  lock(binaries.mutex);</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;        std::erase(binaries.setters, &amp;<a class="code" href="locale_8inl.html#a3881a3086aea2ddc335cf486d0a20cd5">set_binary_locale</a>);</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;    }</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;};</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;<span class="comment">// one in each binary: set_binary_locale is inline, so each binary has its own</span></div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;<span class="keyword">inline</span> <span class="keyword">const</span> <a class="code" href="structqx_1_1details_1_1locale__binary__registration.html">locale_binary_registration</a> g_LocaleBinaryRegistration;</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160; </div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;} <span class="comment">// namespace details</span></div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160; </div>
+<div class="line"><a name="l00125"></a><span class="lineno"><a class="line" href="locale_8h.html#abefc32321e3ee4f5cc73ee6634edf55d">  125</a></span>&#160;<span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code" href="locale_8h.html#abefc32321e3ee4f5cc73ee6634edf55d">set_locale</a>(<span class="keyword">const</span> std::locale&amp; locale)</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;{</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;    <span class="keyword">const</span> std::string sName = locale.name();</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;    <span class="keywordflow">if</span> (sName == <span class="stringliteral">&quot;*&quot;</span>)</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;    {</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        details::get_locale_state().set(locale);</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;    }</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160; </div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    <a class="code" href="structqx_1_1details_1_1locale__binaries.html">details::locale_binaries</a>&amp; binaries = details::get_locale_binaries();</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;    std::lock_guard           lock(binaries.mutex);</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;    binaries.sName = sName;</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;    <span class="keywordflow">for</span> (<span class="keywordtype">void</span> (*pSet)(<span class="keyword">const</span> <span class="keywordtype">char</span>*) : binaries.setters)</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        pSet(sName.c_str());</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;}</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160; </div>
+<div class="line"><a name="l00141"></a><span class="lineno"><a class="line" href="locale_8h.html#a381ae58d924700337cb932693ed3a613">  141</a></span>&#160;<span class="keyword">inline</span> <span class="keyword">const</span> std::locale&amp; <a class="code" href="locale_8h.html#a381ae58d924700337cb932693ed3a613">get_locale</a>()</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;{</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;    <span class="keywordflow">return</span> details::get_locale_state().locale;</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;}</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160; </div>
+<div class="line"><a name="l00146"></a><span class="lineno"><a class="line" href="locale_8h.html#a9116f14b132c743766c4b4adbab83b75">  146</a></span>&#160;<span class="keyword">inline</span> <span class="keyword">const</span> std::ctype&lt;wchar_t&gt;&amp; <a class="code" href="locale_8h.html#a9116f14b132c743766c4b4adbab83b75">get_locale_facet</a>()</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;{</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;    <span class="keywordflow">return</span> *details::get_locale_state().facet;</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;}</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160; </div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;} <span class="comment">// namespace qx</span></div>
+<div class="ttc" id="aconfig_8h_html_a8d3152342a5e0921189e56d5b36beabd"><div class="ttname"><a href="config_8h.html#a8d3152342a5e0921189e56d5b36beabd">QX_API</a></div><div class="ttdeci">#define QX_API</div><div class="ttdoc">Export macro of the entities of qxLib that must be one per process, such as the singletons.</div><div class="ttdef"><b>Definition:</b> <a href="config_8h_source.html#l00134">config.h:134</a></div></div>
+<div class="ttc" id="alocale_8h_html_a381ae58d924700337cb932693ed3a613"><div class="ttname"><a href="locale_8h.html#a381ae58d924700337cb932693ed3a613">qx::get_locale</a></div><div class="ttdeci">const std::locale &amp; get_locale()</div><div class="ttdoc">Get the default locale used by string converters.</div><div class="ttdef"><b>Definition:</b> <a href="locale_8inl_source.html#l00141">locale.inl:141</a></div></div>
+<div class="ttc" id="alocale_8h_html_a9116f14b132c743766c4b4adbab83b75"><div class="ttname"><a href="locale_8h.html#a9116f14b132c743766c4b4adbab83b75">qx::get_locale_facet</a></div><div class="ttdeci">const std::ctype&lt; wchar_t &gt; &amp; get_locale_facet()</div><div class="ttdoc">Get the cached character conversion facet for the default locale.</div><div class="ttdef"><b>Definition:</b> <a href="locale_8inl_source.html#l00146">locale.inl:146</a></div></div>
+<div class="ttc" id="alocale_8h_html_abefc32321e3ee4f5cc73ee6634edf55d"><div class="ttname"><a href="locale_8h.html#abefc32321e3ee4f5cc73ee6634edf55d">qx::set_locale</a></div><div class="ttdeci">void set_locale(const std::locale &amp;locale)</div><div class="ttdoc">Set the locale used by string converters by default.</div><div class="ttdef"><b>Definition:</b> <a href="locale_8inl_source.html#l00125">locale.inl:125</a></div></div>
+<div class="ttc" id="alocale_8inl_html_a249e2c82751369839ec9386e3374858c"><div class="ttname"><a href="locale_8inl.html#a249e2c82751369839ec9386e3374858c">qx::details::get_locale_binaries</a></div><div class="ttdeci">QX_API locale_binaries &amp; get_locale_binaries()</div><div class="ttdoc">Get the name of the default locale and the functions setting it in the binaries.</div><div class="ttdef"><b>Definition:</b> <a href="locale_8inl_source.html#l00030">locale.inl:30</a></div></div>
+<div class="ttc" id="alocale_8inl_html_a3881a3086aea2ddc335cf486d0a20cd5"><div class="ttname"><a href="locale_8inl.html#a3881a3086aea2ddc335cf486d0a20cd5">qx::details::set_binary_locale</a></div><div class="ttdeci">void set_binary_locale(const char *pszName)</div><div class="ttdoc">Set the default locale of this binary.</div><div class="ttdef"><b>Definition:</b> <a href="locale_8inl_source.html#l00094">locale.inl:94</a></div></div>
+<div class="ttc" id="astructqx_1_1details_1_1locale__binaries_html"><div class="ttname"><a href="structqx_1_1details_1_1locale__binaries.html">qx::details::locale_binaries</a></div><div class="ttdoc">Name of the default locale and the functions setting it in the binaries using qxLib.</div><div class="ttdef"><b>Definition:</b> <a href="locale_8inl_source.html#l00019">locale.inl:20</a></div></div>
+<div class="ttc" id="astructqx_1_1details_1_1locale__binary__registration_html"><div class="ttname"><a href="structqx_1_1details_1_1locale__binary__registration.html">qx::details::locale_binary_registration</a></div><div class="ttdoc">Registers the binary while it's loaded, so its locale follows set_locale of the other binaries.</div><div class="ttdef"><b>Definition:</b> <a href="locale_8inl_source.html#l00102">locale.inl:103</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

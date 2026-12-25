@@ -66,6 +66,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle">
 <div class="title">locale.inl File Reference</div>  </div>
@@ -74,8 +75,23 @@ $(function() {
 
 <p><a href="locale_8inl_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structqx_1_1details_1_1locale__binaries.html">qx::details::locale_binaries</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Name of the default locale and the functions setting it in the binaries using qxLib.  <a href="structqx_1_1details_1_1locale__binaries.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structqx_1_1details_1_1locale__binary__registration.html">qx::details::locale_binary_registration</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers the binary while it's loaded, so its locale follows set_locale of the other binaries.  <a href="structqx_1_1details_1_1locale__binary__registration.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a249e2c82751369839ec9386e3374858c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="config_8h.html#a8d3152342a5e0921189e56d5b36beabd">QX_API</a> locale_binaries &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="locale_8inl.html#a249e2c82751369839ec9386e3374858c">qx::details::get_locale_binaries</a> ()</td></tr>
+<tr class="memdesc:a249e2c82751369839ec9386e3374858c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the name of the default locale and the functions setting it in the binaries.  <a href="locale_8inl.html#a249e2c82751369839ec9386e3374858c">More...</a><br /></td></tr>
+<tr class="separator:a249e2c82751369839ec9386e3374858c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3881a3086aea2ddc335cf486d0a20cd5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="locale_8inl.html#a3881a3086aea2ddc335cf486d0a20cd5">qx::details::set_binary_locale</a> (const char *pszName)</td></tr>
+<tr class="memdesc:a3881a3086aea2ddc335cf486d0a20cd5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the default locale of this binary.  <a href="locale_8inl.html#a3881a3086aea2ddc335cf486d0a20cd5">More...</a><br /></td></tr>
+<tr class="separator:a3881a3086aea2ddc335cf486d0a20cd5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abefc32321e3ee4f5cc73ee6634edf55d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="locale_8h.html#abefc32321e3ee4f5cc73ee6634edf55d">qx::set_locale</a> (const std::locale &amp;locale)</td></tr>
 <tr class="memdesc:abefc32321e3ee4f5cc73ee6634edf55d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the locale used by string converters by default.  <a href="locale_8h.html#abefc32321e3ee4f5cc73ee6634edf55d">More...</a><br /></td></tr>
 <tr class="separator:abefc32321e3ee4f5cc73ee6634edf55d"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -119,7 +135,37 @@ Functions</h2></td></tr>
 <p>Get the default locale used by string converters. </p>
 <dl class="section return"><dt>Returns</dt><dd>- locale retained until the next call to set_locale </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00077">77</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00141">141</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
+
+</div>
+</div>
+<a id="a249e2c82751369839ec9386e3374858c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a249e2c82751369839ec9386e3374858c">&#9670;&nbsp;</a></span>get_locale_binaries()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="config_8h.html#a8d3152342a5e0921189e56d5b36beabd">QX_API</a> locale_binaries&amp; qx::details::get_locale_binaries </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the name of the default locale and the functions setting it in the binaries. </p>
+<dl class="section return"><dt>Returns</dt><dd>- one per process if qxLib is shared, see QX_API </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00030">30</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
 
 </div>
 </div>
@@ -149,7 +195,43 @@ Functions</h2></td></tr>
 <p>Get the cached character conversion facet for the default locale. </p>
 <dl class="section return"><dt>Returns</dt><dd>- facet retained until the next call to set_locale </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00082">82</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00146">146</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
+
+</div>
+</div>
+<a id="a3881a3086aea2ddc335cf486d0a20cd5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3881a3086aea2ddc335cf486d0a20cd5">&#9670;&nbsp;</a></span>set_binary_locale()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void qx::details::set_binary_locale </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>pszName</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the default locale of this binary. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">pszName</td><td>- name of the locale </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00094">94</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
 
 </div>
 </div>
@@ -178,14 +260,14 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Set the locale used by string converters by default. </p>
-<p>Call only when no other thread is accessing the locale or its facet. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Call only when no other thread is accessing the locale or its facet. If qxLib is shared (see QX_API), the locale is set in all executables and shared libraries using qxLib, including the ones loaded later. A locale without a name can't be recreated in the other binaries, so it's set only in the calling one. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">locale</td><td>- locale whose character facet is used for conversion </td></tr>
   </table>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00072">72</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="locale_8inl_source.html#l00125">125</a> of file <a class="el" href="locale_8inl_source.html">locale.inl</a>.</p>
 
 </div>
 </div>
