@@ -108,18 +108,6 @@ inline void base_logger_stream::flush()
         m_pMutex->unlock();
 }
 
-inline bool base_logger_stream::log_unconditionally_required(
-    const category&                       category,
-    verbosity                             eVerbosity,
-    std::thread::id                       threadId,
-    std::chrono::system_clock::time_point messageTime,
-    string_view                           svFile,
-    string_view                           svFunction,
-    int                                   nLine) const noexcept
-{
-    return false;
-}
-
 inline cstring_view base_logger_stream::to_utf8(string_view svMessage)
 {
 #if QX_CONF_CHAR == QX_CHAR_T_CHAR

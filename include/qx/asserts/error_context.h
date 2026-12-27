@@ -8,7 +8,7 @@
 **/
 #pragma once
 
-#include <qx/asserts/error_context_stream.h>
+#include <qx/asserts/asserts_manager.h>
 #include <qx/logger/logger.h>
 
 namespace qx
@@ -20,16 +20,16 @@ namespace qx
     @brief   Collects all log messages in the scope of its lifetime and outputs them when any assertion is triggered.
              Particularly useful in multithreaded context where many threads write simultaneously,
              allowing seeing a clear thread output.
-    @details Requires qx::error_context_stream to be added to the logger to work.
-             Does not display anything if there were no log messages.
+    @details Does not display anything if there were no log messages.
              Otherwise, it displays the header, all messages, and then the footer for visual differentiation.
-             Doesn't catch constexpr verbosity erased messages.
+             Doesn't catch constexpr verbosity erased messages and doesn't apply category formatters.
+             The logger must not be replaced with set_logger() during the lifetime of this object.
     @warning Does not support fibres and coroutines (thread switching)
     @author  Khrapov
     @date    10.02.2026
 
 **/
-class error_context
+class error_context : public logger_interceptor
 {
     QX_NONCOPYMOVABLE(error_context);
 
@@ -45,21 +45,26 @@ public:
         string_view svHeader = QXT("Error context start"),
         string_view svFooter = QXT("Error context end")) noexcept;
 
-    ~error_context() noexcept;
+    virtual ~error_context() noexcept override;
 
 private:
-    /**
-        @brief Message capturing event
-        @param eVerbosity - message verbosity
-        @param svMessage  - message text
-    **/
-    void on_message(verbosity eVerbosity, string_view svMessage) noexcept;
-
     /**
         @brief Error occured event
         @param errorThreadId - the thread where error occured
     **/
     void on_error(std::thread::id errorThreadId) noexcept;
+
+    // logger_interceptor
+    //
+    virtual bool requires_message(
+        const category&                       category,
+        verbosity                             eVerbosity,
+        std::thread::id                       threadId,
+        std::chrono::system_clock::time_point messageTime,
+        string_view                           svFile,
+        string_view                           svFunction,
+        int                                   nLine) const noexcept override;
+    virtual void on_message(logger_message& message) override;
 
 private:
     const string_view     m_svHeader;
@@ -67,7 +72,6 @@ private:
     const verbosity       m_eMinCatchVerbosity;
     const std::thread::id m_ThreadId = std::this_thread::get_id();
     string                m_sMessages;
-    delegate_token_type   m_OnMessagesToken;
     delegate_token_type   m_OnErrorToken;
 };
 

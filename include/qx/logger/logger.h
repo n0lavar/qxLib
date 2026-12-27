@@ -10,6 +10,7 @@
 
 #include <qx/containers/flags.h>
 #include <qx/logger/fwrite_logger_stream.h>
+#include <qx/logger/logger_interceptor.h>
 #include <qx/macros/config.h>
 #include <qx/macros/details/macro_user_message.h>
 #include <qx/memory/sbo_poly.h>
@@ -98,10 +99,10 @@ public:
 
     enum class message_necessity_type
     {
-        not_required            = 0,
-        default_verbosity       = 1 << 0,
-        category_verbosity      = 1 << 1,
-        one_of_streams_requires = 1 << 2
+        not_required         = 0,
+        default_verbosity    = 1 << 0,
+        category_verbosity   = 1 << 1,
+        interceptor_requires = 1 << 2
     };
 
 public:
@@ -190,7 +191,27 @@ public:
     compile_pattern_result set_default_pattern(string sPattern) noexcept;
 
     /**
-        @brief   Main log function: log to all streams. For macro and internal usage.
+        @brief  Get the compiled default pattern for log messages
+        @return  - pattern for append_log_specifiers(), valid until the next set_default_pattern() or reset()
+    **/
+    string_view get_default_pattern() const noexcept;
+
+    /**
+        @brief   Add an interceptor of messages.
+        @details Interceptors are called in the order they were added. A changed message is filtered again by its new
+                 category and verbosity.
+        @param   pInterceptor - interceptor, must be removed before its destruction
+    **/
+    void add_interceptor(logger_interceptor* pInterceptor);
+
+    /**
+        @brief  Remove an interceptor, waiting for its calls already in progress.
+        @param  pInterceptor - interceptor to remove
+    **/
+    void remove_interceptor(logger_interceptor* pInterceptor);
+
+    /**
+        @brief   Pass a message through the interceptors and log it with do_log(). For macro usage.
         @warning All input args must be ready for async work (i.e. be stable)
         @param   category          - code category
         @param   eVerbosity        - message verbosity
@@ -202,7 +223,7 @@ public:
         @param   eMessageNecessity - result of get_message_necessity_type for this message
         @param   message           - user message string
     **/
-    virtual void log_macro(
+    void log_macro(
         const category&                       category,
         verbosity                             eVerbosity,
         std::thread::id                       threadId,
@@ -219,7 +240,8 @@ public:
     virtual void flush();
 
     /**
-        @brief Reset logger and clear all streams
+        @brief   Reset logger and clear all streams
+        @details Interceptors are kept: the logger does not own them.
     **/
     virtual void reset() noexcept;
 
@@ -248,12 +270,40 @@ public:
     // only for internal usage in macros
     logger_string_pool* _get_string_pool() noexcept;
 
+protected:
+    /**
+        @brief   Main log function: log to all streams
+        @warning All input args must be ready for async work (i.e. be stable)
+        @param   category          - code category
+        @param   eVerbosity        - message verbosity
+        @param   threadId          - thread where the log is called
+        @param   messageTime       - message creation time
+        @param   svFile            - file name string
+        @param   svFunction        - function name string
+        @param   nLine             - code line number
+        @param   eMessageNecessity - result of get_message_necessity_type for this message
+        @param   message           - user message string
+    **/
+    virtual void do_log(
+        const category&                       category,
+        verbosity                             eVerbosity,
+        std::thread::id                       threadId,
+        std::chrono::system_clock::time_point messageTime,
+        string_view                           svFile,
+        string_view                           svFunction,
+        int                                   nLine,
+        flags<message_necessity_type>         eMessageNecessity,
+        logger_string_pool::item              message);
+
 private:
     mutable std::shared_mutex m_StreamsMutex;
     std::vector<logger_sbo>   m_Streams;
 
     mutable std::shared_mutex m_RegisteredCategoriesMutex;
     category_data_map         m_RegisteredCategories;
+
+    mutable std::shared_mutex        m_InterceptorsMutex;
+    std::vector<logger_interceptor*> m_Interceptors;
 
     logger_string_pool m_StringsPool;
 

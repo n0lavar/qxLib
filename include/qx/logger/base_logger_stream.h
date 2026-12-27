@@ -102,27 +102,6 @@ public:
     **/
     void flush();
 
-    /**
-        @brief  Returns true if this message should be processed by this stream
-                even if the logger filters did not pass it. 
-        @param  category    - code category
-        @param  eVerbosity  - message verbosity
-        @param  threadId    - thread where the log is called
-        @param  messageTime - message creation time
-        @param  svFile      - file name string
-        @param  svFunction  - function name string
-        @param  nLine       - code line number
-        @return             - true is this message is unconditionally required by this stream
-    **/
-    virtual bool log_unconditionally_required(
-        const category&                       category,
-        verbosity                             eVerbosity,
-        std::thread::id                       threadId,
-        std::chrono::system_clock::time_point messageTime,
-        string_view                           svFile,
-        string_view                           svFunction,
-        int                                   nLine) const noexcept;
-
 protected:
     /**
         @brief  Encode a message as UTF-8 for a byte output

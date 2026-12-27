@@ -10,11 +10,12 @@
 
 #include <qx/algo/predicates.h>
 #include <qx/asserts/assert_compare.h>
-#include <qx/asserts/error_context_stream.h>
 #include <qx/containers/string/format_string.h>
 #include <qx/logger/logger.h>
 #include <qx/macros/config.h>
 #include <qx/macros/details/macro_user_message.h>
+#include <qx/memory/threads_shared.h>
+#include <qx/patterns/delegate.h>
 #include <qx/windows.h>
 
 #include <shared_mutex>
@@ -112,6 +113,8 @@ public:
         interceptor_func callback;
     };
 
+    using on_error_delegate = delegate<void(std::thread::id)>;
+
 public:
     /**
         @brief  An entry point for all assertions
@@ -168,10 +171,17 @@ public:
     **/
     void remove_interceptor(const void* pOwner);
 
+    /**
+        @brief  Get the delegate executed after an assertion is logged
+        @return  - delegate that takes the thread where the assertion is triggered
+    **/
+    threads_shared<on_error_delegate, std::recursive_mutex>& get_on_error() noexcept;
+
 private:
-    mutable std::shared_mutex      m_Mutex;
-    config                         m_Config;
-    std::vector<interceptor_entry> m_Interceptors;
+    mutable std::shared_mutex                               m_Mutex;
+    config                                                  m_Config;
+    std::vector<interceptor_entry>                          m_Interceptors;
+    threads_shared<on_error_delegate, std::recursive_mutex> m_OnError;
 };
 
 } // namespace qx

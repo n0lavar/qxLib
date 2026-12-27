@@ -6,6 +6,7 @@
     @copyright © Nick Khrapov, 2026. All right reserved.
 
 **/
+#include <add_failure.h>
 #include <common.h>
 
 #include <qx/asserts/expected_assert.h>
@@ -18,34 +19,6 @@ QX_POP_SUPPRESS_ALL_WARNINGS();
 #include <thread>
 
 QX_DEFINE_CATEGORY(CatOtherExpectedAssert, qx::color::white());
-
-/**
-
-    @class  scoped_disable_gtest_break
-    @brief  Temporarily disable Google Test breaks for an intentionally reported failure.
-    @author Khrapov
-    @date   31.10.2026
-
-**/
-class scoped_disable_gtest_break
-{
-public:
-    scoped_disable_gtest_break();
-    ~scoped_disable_gtest_break();
-
-private:
-    bool m_bPrevious;
-};
-
-inline scoped_disable_gtest_break::scoped_disable_gtest_break() : m_bPrevious(GTEST_FLAG_GET(break_on_failure))
-{
-    GTEST_FLAG_SET(break_on_failure, false);
-}
-
-inline scoped_disable_gtest_break::~scoped_disable_gtest_break()
-{
-    GTEST_FLAG_SET(break_on_failure, m_bPrevious);
-}
 
 TEST(expected_assert_tests, restores_gtest_break_setting)
 {
@@ -77,7 +50,7 @@ TEST(expected_assert_tests, matches_type_and_message_and_forwards_other_assertio
     };
     manager.set_config(std::move(config));
     {
-        qx::expected_assert expected = qx::expected_assert_builder()
+        qx::expected_assert expected = qx::expected_assert_builder(&add_failure)
                                            .condition(QXT("false"))
                                            .message(QXT("value [0-9]+"), true)
                                            .count(2)
@@ -108,13 +81,13 @@ TEST(expected_assert_tests, matches_type_and_message_and_forwards_other_assertio
 
 TEST(expected_assert_tests, supports_simultaneous_expectations)
 {
-    qx::expected_assert first  = qx::expected_assert_builder()
+    qx::expected_assert first  = qx::expected_assert_builder(&add_failure)
                                      .condition(QXT("false"))
                                      .message(QXT("first"))
                                      .count(2)
                                      .type(qx::assert_type::expect)
                                      .build();
-    qx::expected_assert second = qx::expected_assert_builder()
+    qx::expected_assert second = qx::expected_assert_builder(&add_failure)
                                      .condition(QXT("false"))
                                      .message(QXT("second"))
                                      .type(qx::assert_type::expect)
@@ -129,13 +102,13 @@ TEST(expected_assert_tests, reports_missing_and_excess_assertions)
     EXPECT_NONFATAL_FAILURE(
         {
             scoped_disable_gtest_break disableBreak;
-            qx::expected_assert        expected = qx::expected_assert_builder().message(QXT("missing")).build();
+            qx::expected_assert expected = qx::expected_assert_builder(&add_failure).message(QXT("missing")).build();
         },
         "Expected 1 matching assertions, got 0");
     EXPECT_NONFATAL_FAILURE(
         {
             scoped_disable_gtest_break disableBreak;
-            qx::expected_assert        expected = qx::expected_assert_builder().message(QXT("extra")).build();
+            qx::expected_assert expected = qx::expected_assert_builder(&add_failure).message(QXT("extra")).build();
             QX_EXPECT(false, "extra");
             QX_EXPECT(false, "extra");
         },
@@ -163,7 +136,7 @@ namespace
         std::exit(eType == eExpectedType ? 42 : 78);
     };
     qx::asserts_manager::get_instance().set_config(std::move(config));
-    qx::expected_assert expected = qx::expected_assert_builder()
+    qx::expected_assert expected = qx::expected_assert_builder(&add_failure)
                                        .condition(QXT("false"))
                                        .message(QXT("expected fatal"))
                                        .type(eExpectedType)
@@ -198,7 +171,7 @@ TEST(expected_assert_tests, counts_matches_from_multiple_threads)
     constexpr size_t    nThreads = 4;
     constexpr size_t    nCalls   = 100;
     qx::expected_assert expected =
-        qx::expected_assert_builder().message(QXT("parallel")).count(nThreads * nCalls).build();
+        qx::expected_assert_builder(&add_failure).message(QXT("parallel")).count(nThreads * nCalls).build();
     std::vector<std::thread> threads;
     for (size_t i = 0; i < nThreads; ++i)
     {
@@ -258,17 +231,17 @@ TEST(expected_assert_tests, matches_all_selected_fields)
         }
         EXPECT_EQ(nForwarded, ++nExpectedForwarded);
     };
-    CheckMismatch(qx::expected_assert_builder().condition(QXT("true")));
-    CheckMismatch(qx::expected_assert_builder().category(CatDefault));
-    CheckMismatch(qx::expected_assert_builder().type(qx::assert_type::ensure));
-    CheckMismatch(qx::expected_assert_builder().message(QXT("wrong")));
-    CheckMismatch(qx::expected_assert_builder().function(QXT("wrong")));
-    CheckMismatch(qx::expected_assert_builder().file(QXT("wrong")));
-    CheckMismatch(qx::expected_assert_builder().line(nLine + 1));
+    CheckMismatch(qx::expected_assert_builder(&add_failure).condition(QXT("true")));
+    CheckMismatch(qx::expected_assert_builder(&add_failure).category(CatDefault));
+    CheckMismatch(qx::expected_assert_builder(&add_failure).type(qx::assert_type::ensure));
+    CheckMismatch(qx::expected_assert_builder(&add_failure).message(QXT("wrong")));
+    CheckMismatch(qx::expected_assert_builder(&add_failure).function(QXT("wrong")));
+    CheckMismatch(qx::expected_assert_builder(&add_failure).file(QXT("wrong")));
+    CheckMismatch(qx::expected_assert_builder(&add_failure).line(nLine + 1));
 
 
     {
-        qx::expected_assert expected = qx::expected_assert_builder()
+        qx::expected_assert expected = qx::expected_assert_builder(&add_failure)
                                            .condition(QXT("fals[e]"), true)
                                            .category(CatOtherExpectedAssert)
                                            .type(qx::assert_type::expect)
@@ -285,7 +258,7 @@ TEST(expected_assert_tests, matches_all_selected_fields)
 
 TEST(expected_assert_tests, ignores_unspecified_fields)
 {
-    qx::expected_assert expected = qx::expected_assert_builder().condition(QXT("false")).count(2).build();
+    qx::expected_assert expected = qx::expected_assert_builder(&add_failure).condition(QXT("false")).count(2).build();
     QX_EXPECT(false, "first");
 #if QX_WITH_DEBUG_ASSERTS
     QX_ENSURE(false, "second");
@@ -327,14 +300,14 @@ TEST(expected_assert_tests, strings_match_exactly_by_default)
         }
         EXPECT_EQ(nForwarded, ++nExpectedForwarded);
     };
-    CheckMismatch(qx::expected_assert_builder().condition(QXT("fals")));
-    CheckMismatch(qx::expected_assert_builder().message(QXT("message")));
-    CheckMismatch(qx::expected_assert_builder().function(QXT("prefix ") + sFunction));
-    CheckMismatch(qx::expected_assert_builder().file(QXT("prefix ") + sFile));
+    CheckMismatch(qx::expected_assert_builder(&add_failure).condition(QXT("fals")));
+    CheckMismatch(qx::expected_assert_builder(&add_failure).message(QXT("message")));
+    CheckMismatch(qx::expected_assert_builder(&add_failure).function(QXT("prefix ") + sFunction));
+    CheckMismatch(qx::expected_assert_builder(&add_failure).file(QXT("prefix ") + sFile));
 
 
     {
-        qx::expected_assert expected = qx::expected_assert_builder()
+        qx::expected_assert expected = qx::expected_assert_builder(&add_failure)
                                            .condition(QXT("false"))
                                            .message(QXT("message."))
                                            .function(sFunction)
@@ -355,7 +328,7 @@ TEST(expected_assert_tests, reports_selected_expectation_details)
             &failures);
         {
             scoped_disable_gtest_break disableBreak;
-            qx::expected_assert        expected = qx::expected_assert_builder()
+            qx::expected_assert        expected = qx::expected_assert_builder(&add_failure)
                                                       .condition(QXT("x > [0-9]+"), true)
                                                       .category(CatOtherExpectedAssert)
                                                       .type(qx::assert_type::expect)
@@ -389,7 +362,7 @@ TEST(expected_assert_tests, omits_unspecified_expectation_details)
             &failures);
         {
             scoped_disable_gtest_break disableBreak;
-            qx::expected_assert        expected = qx::expected_assert_builder().condition(QXT("false")).build();
+            qx::expected_assert expected = qx::expected_assert_builder(&add_failure).condition(QXT("false")).build();
         }
     }
 

@@ -19,7 +19,7 @@ namespace qx
 {
 
 // Values that can be used in logger patterns.
-// Must be kept in line with format_log_specifiers().
+// Must be kept in line with append_log_specifiers().
 enum class logger_specifiers
 {
     // Type: `qx::category`
@@ -82,8 +82,8 @@ template<class char_t, class traits_t>
 compile_pattern_result compile_pattern(basic_string<char_t, traits_t>& sPattern) noexcept;
 
 /**
-    @brief  Format sStorage using qx::logger_specifiers
-    @param  sStorage    - where to put the result
+    @brief  Append a log line formatted using qx::logger_specifiers
+    @param  sStorage    - string to append to, its content is kept
     @param  svPattern   - formatting pattern, see qx::logger_specifiers
     @param  category    - code category
     @param  eVerbosity  - message verbosity
@@ -94,7 +94,7 @@ compile_pattern_result compile_pattern(basic_string<char_t, traits_t>& sPattern)
     @param  nLine       - code line number
     @param  svMessage   - user message string
 **/
-inline void format_log_specifiers(
+inline void append_log_specifiers(
     string&                               sStorage,
     string_view                           svPattern,
     const category&                       category,

@@ -175,7 +175,7 @@ compile_pattern_result compile_pattern(basic_string<char_t, traits_t>& sPattern)
     return compile_pattern_result::ok;
 }
 
-inline void format_log_specifiers(
+inline void append_log_specifiers(
     string&                               sStorage,
     string_view                           svPattern,
     const category&                       category,
@@ -188,7 +188,7 @@ inline void format_log_specifiers(
     string_view                           svMessage)
 {
     // must be kept in line with logger_specifiers indices
-    sStorage.vformat(
+    sStorage.append_vformat(
         svPattern,
         category,
         eVerbosity,

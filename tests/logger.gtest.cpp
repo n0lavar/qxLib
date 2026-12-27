@@ -6,16 +6,17 @@
     @copyright © Nick Khrapov, 2026. All right reserved.
 
 **/
+#include <add_failure.h>
 #include <common.h>
 
 #define QX_DEBUG_BREAK() (void)0
 
 #include <qx/asserts/asserts.h>
 #include <qx/asserts/error_context.h>
-#include <qx/asserts/error_context_stream.h>
 #include <qx/containers/string/string.h>
 #include <qx/logger/cout_logger_stream.h>
 #include <qx/logger/debugger_logger_stream.h>
+#include <qx/logger/expected_log.h>
 #include <qx/logger/file_logger_stream_fopen.h>
 #include <qx/logger/file_logger_stream_mapping.h>
 #include <qx/logger/file_logger_stream_ofstream.h>
@@ -66,7 +67,6 @@ static_assert(qx::sbo_poly_fittable_types_v<
               qx::file_logger_stream_ofstream,
               qx::fwrite_logger_stream,
               qx::debugger_logger_stream,
-              qx::error_context_stream,
               qx::memory_logger_stream>);
 
 constexpr qx::string_view k_svLogsDirectory = QXT("./");
@@ -605,7 +605,6 @@ TYPED_TEST(logger_output_test, formatting)
 TYPED_TEST(logger_output_test, error_context)
 {
     qx::logger& logger = qx::get_logger();
-    logger.add_stream(qx::error_context_stream());
     logger.register_category(CatErrorContextTest, { .eRuntimeVerbosity = qx::verbosity::log });
 
     qx::error_context _(qx::verbosity::detailed);
@@ -949,6 +948,71 @@ TEST(logger_test, owns_registered_category_names)
 
     ASSERT_EQ(pMessages->size(), 1);
     EXPECT_STREQ((*pMessages)[0].c_str(), QXT("owned: message"));
+}
+
+TEST(logger_test, error_context_captures_only_messages_of_its_thread)
+{
+    qx::logger& logger = qx::get_logger();
+    logger.reset();
+    logger.set_default_pattern(QXT("{verbosity:l} {message}\n"));
+    logger.add_stream(qx::memory_logger_stream());
+    logger.register_category(CatErrorContextTest, { .eRuntimeVerbosity = qx::verbosity::log });
+
+    {
+        qx::error_context outerContext(qx::verbosity::verbose, QXT("outer start"), QXT("outer end"));
+        qx::error_context innerContext(qx::verbosity::verbose, QXT("inner start"), QXT("inner end"));
+
+        const qx::expected_log expected = qx::expected_log_builder(&add_failure).message(QXT("expected")).build();
+
+        QX_LOG_C(CatErrorContextTest, qx::verbosity::detailed, "too detailed");
+        QX_LOG_C(CatErrorContextTest, qx::verbosity::verbose, "captured");
+        QX_LOG_C(CatErrorContextTest, qx::verbosity::warning, "expected");
+        std::thread(
+            []
+            {
+                QX_LOG_C(CatErrorContextTest, qx::verbosity::verbose, "other thread");
+            })
+            .join();
+
+        QX_EXPECT_C(false, CatErrorContextTest);
+    }
+
+    const std::vector<qx::logger_message> messages = take_memory_stream_messages();
+    logger.reset();
+
+    ASSERT_EQ(messages.size(), 3);
+    EXPECT_STREQ(messages[0].sMessage.c_str(), QXT("[E] [false] \n"));
+    EXPECT_STREQ(
+        messages[1].sMessage.c_str(),
+        QXT("    \nouter start\n[V] captured\n[W] expected\n[E] [false] \nouter end\n"));
+    EXPECT_STREQ(
+        messages[2].sMessage.c_str(),
+        QXT("    \ninner start\n[V] captured\n[W] expected\n[E] [false] \ninner end\n"));
+}
+
+TEST(logger_test, error_context_captures_lowered_messages)
+{
+    qx::logger& logger = qx::get_logger();
+    logger.reset();
+    logger.set_default_pattern(QXT("{verbosity:l} {message}\n"));
+    logger.add_stream(qx::memory_logger_stream());
+
+    {
+        const qx::expected_log expected = qx::expected_log_builder(&add_failure).message(QXT("expected")).build();
+        qx::error_context      context(qx::verbosity::detailed, QXT("start"), QXT("end"));
+
+        QX_LOG_C(CatErrorContextTest, qx::verbosity::warning, "expected");
+        QX_EXPECT_C(false, CatErrorContextTest);
+    }
+
+    const std::vector<qx::logger_message> messages = take_memory_stream_messages();
+    logger.reset();
+
+    ASSERT_EQ(messages.size(), 2);
+    EXPECT_STREQ(messages[0].sMessage.c_str(), QXT("[E] [false] \n"));
+    EXPECT_STREQ(
+        messages[1].sMessage.c_str(),
+        QXT("    \nstart\n[D] [expected warning] expected\n[E] [false] \nend\n"));
 }
 
 TEST(logger_test, terminal_colors)

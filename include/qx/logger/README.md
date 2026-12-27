@@ -138,6 +138,26 @@ The default pattern is:
 QXT("{verbosity:l}[{time:%d.%m.%Y_%H:%M:%S}]{category:l} {message}\n")
 ```
 
+### Expected messages in tests
+
+If a test checks a path that logs a warning or an error, declare the message with `qx::expected_log`. It doesn't depend on a test framework, so pass it a function that fails the test:
+```cpp
+#include <qx/logger/expected_log.h>
+
+void add_failure(qx::string_view svDescription)
+{
+    ADD_FAILURE() << qx::to_cstring(svDescription).c_str();
+}
+
+...
+
+const qx::expected_log missingFile = qx::expected_log_builder(&add_failure)
+                                         .message(QXT("Can't open the file .*"), true)
+                                         .verbosity(qx::verbosity::warning)
+                                         .build();
+```
+While the object is alive, the matching messages are lowered to `detailed` (see `lower_to()`) and get a mark, e.g. `[expected warning] Can't open the file a.txt`. The function is called if their number differs from the expected one (`count()`, 1 by default).
+
 ### Custom logger
 
 If streams define where messages go, the logger defines how they get there. By implementing your own logger, you can add additional filtering, formatting, or asynchronous execution.
@@ -313,4 +333,4 @@ The macro allows several important things:
 ### Why doesn't the library include separate threading, asynchronicity, etc. for the logger?
 
 Although this could significantly improve performance, I believe that every system should do only one thing, but do it well. Creating new threads or implementing your own asynchronous system is not what I want to focus on. The library is generally intended for use in various game engines, and they usually already have these systems.  
-The best solution in this case is to inherit from `qx::logger` as shown in the "Custom logger" section and override the `log_macro` method. In my stress test (enabling all logs at `detailed` during multithreaded loading), I managed to reduce the total logger runtime from 44.17 seconds to 15.01 for 299731 log lines by moving everything except string formatting to a single thread.
+The best solution in this case is to inherit from `qx::logger` as shown in the "Custom logger" section and override the `do_log` method. In my stress test (enabling all logs at `detailed` during multithreaded loading), I managed to reduce the total logger runtime from 44.17 seconds to 15.01 for 299731 log lines by moving everything except string formatting to a single thread.

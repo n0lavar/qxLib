@@ -64,9 +64,7 @@ inline bool asserts_manager::do_assert(
         // the error must present when debug break is called
         get_logger().flush();
 
-        std::shared_lock _(get_logger().get_streams_mutex());
-        if (auto* pStream = get_logger().get_stream<error_context_stream>())
-            pStream->on_error(std::this_thread::get_id());
+        m_OnError.lock()->execute(std::this_thread::get_id());
     }
 
     if (currentConfig.onAssertion)
@@ -109,6 +107,12 @@ inline void asserts_manager::remove_interceptor(const void* pOwner)
         {
             return entry.pOwner == pOwner;
         });
+}
+
+inline threads_shared<asserts_manager::on_error_delegate, std::recursive_mutex>& asserts_manager::
+    get_on_error() noexcept
+{
+    return m_OnError;
 }
 
 } // namespace qx

@@ -108,7 +108,98 @@ inline compile_pattern_result logger::set_default_pattern(string sPattern) noexc
     return eResult;
 }
 
+inline string_view logger::get_default_pattern() const noexcept
+{
+    return m_sDefaultPattern;
+}
+
+inline void logger::add_interceptor(logger_interceptor* pInterceptor)
+{
+    std::unique_lock _(m_InterceptorsMutex);
+    m_Interceptors.push_back(pInterceptor);
+}
+
+inline void logger::remove_interceptor(logger_interceptor* pInterceptor)
+{
+    std::unique_lock _(m_InterceptorsMutex);
+    std::erase(m_Interceptors, pInterceptor);
+}
+
 inline void logger::log_macro(
+    const category&                       category,
+    verbosity                             eVerbosity,
+    std::thread::id                       threadId,
+    std::chrono::system_clock::time_point messageTime,
+    string_view                           svFile,
+    string_view                           svFunction,
+    int                                   nLine,
+    flags<message_necessity_type>         eMessageNecessity,
+    logger_string_pool::item              message)
+{
+    logger_message logMessage { .pCategory   = &category,
+                                .eVerbosity  = eVerbosity,
+                                .threadId    = threadId,
+                                .messageTime = messageTime,
+                                .svFile      = svFile,
+                                .svFunction  = svFunction,
+                                .nLine       = nLine,
+                                .sMessage    = std::move(message.sValue) };
+
+    if (eMessageNecessity.contains(message_necessity_type::interceptor_requires))
+    {
+        {
+            std::shared_lock _(m_InterceptorsMutex);
+            for (logger_interceptor* pInterceptor : m_Interceptors)
+            {
+                if (pInterceptor->requires_message(
+                        *logMessage.pCategory,
+                        logMessage.eVerbosity,
+                        logMessage.threadId,
+                        logMessage.messageTime,
+                        logMessage.svFile,
+                        logMessage.svFunction,
+                        logMessage.nLine))
+                {
+                    pInterceptor->on_message(logMessage);
+                }
+            }
+        }
+
+        // the interceptors could change the message, and they already have it
+        eMessageNecessity = get_message_necessity_type(
+            *logMessage.pCategory,
+            logMessage.eVerbosity,
+            logMessage.threadId,
+            logMessage.messageTime,
+            logMessage.svFile,
+            logMessage.svFunction,
+            logMessage.nLine);
+        eMessageNecessity.remove(message_necessity_type::interceptor_requires);
+    }
+
+    // return the string to the pool item to reuse its memory
+    message.sValue = std::move(logMessage.sMessage);
+
+    if (eMessageNecessity != message_necessity_type::not_required)
+    {
+        do_log(
+            *logMessage.pCategory,
+            logMessage.eVerbosity,
+            logMessage.threadId,
+            logMessage.messageTime,
+            logMessage.svFile,
+            logMessage.svFunction,
+            logMessage.nLine,
+            eMessageNecessity,
+            std::move(message));
+    }
+    else
+    {
+        m_StringsPool.release(std::move(message));
+    }
+}
+
+inline void logger::do_log(
     const category&                       category,
     verbosity                             eVerbosity,
     std::thread::id                       threadId,
@@ -136,7 +227,7 @@ inline void logger::log_macro(
     {
         // assume most streams will not have their own pattern and pre-format with the default pattern
         logger_string_pool::item finalLogMessage = m_StringsPool.acquire();
-        format_log_specifiers(
+        append_log_specifiers(
             finalLogMessage.sValue,
             m_sDefaultPattern,
             category,
@@ -152,34 +243,13 @@ inline void logger::log_macro(
             std::shared_lock _(m_StreamsMutex);
             for (auto& stream : m_Streams)
             {
-                if (eMessageNecessity != message_necessity_type::one_of_streams_requires
-                    || stream->log_unconditionally_required(
-                        category,
-                        eVerbosity,
-                        threadId,
-                        messageTime,
-                        svFile,
-                        svFunction,
-                        nLine))
+                std::optional<logger_string_pool::item> optStreamLogMessage;
+                if (const std::optional<string_view> optPattern = stream->get_pattern())
                 {
-                    std::optional<logger_string_pool::item> optStreamLogMessage;
-                    if (const std::optional<string_view> optPattern = stream->get_pattern())
-                    {
-                        optStreamLogMessage = m_StringsPool.acquire();
-                        format_log_specifiers(
-                            optStreamLogMessage->sValue,
-                            *optPattern,
-                            category,
-                            eVerbosity,
-                            threadId,
-                            messageTime,
-                            svFile,
-                            svFunction,
-                            nLine,
-                            message.sValue);
-                    }
-
-                    stream->log(
+                    optStreamLogMessage = m_StringsPool.acquire();
+                    append_log_specifiers(
+                        optStreamLogMessage->sValue,
+                        *optPattern,
                         category,
                         eVerbosity,
                         threadId,
@@ -187,11 +257,21 @@ inline void logger::log_macro(
                         svFile,
                         svFunction,
                         nLine,
-                        optStreamLogMessage ? optStreamLogMessage->sValue : finalLogMessage.sValue);
-
-                    if (optStreamLogMessage)
-                        m_StringsPool.release(std::move(*optStreamLogMessage));
+                        message.sValue);
                 }
+
+                stream->log(
+                    category,
+                    eVerbosity,
+                    threadId,
+                    messageTime,
+                    svFile,
+                    svFunction,
+                    nLine,
+                    optStreamLogMessage ? optStreamLogMessage->sValue : finalLogMessage.sValue);
+
+                if (optStreamLogMessage)
+                    m_StringsPool.release(std::move(*optStreamLogMessage));
             }
         }
 
@@ -222,6 +302,8 @@ inline void logger::reset() noexcept
         m_RegisteredCategories.clear();
     }
 
+    // m_Interceptors are kept on purpose: the logger does not own them
+
     /*
         Default pattern for the logger. Some examples:
 
@@ -244,22 +326,17 @@ inline flags<logger::message_necessity_type> logger::get_message_necessity_type(
 {
     flags<message_necessity_type> eMessageNecessity;
     {
-        std::shared_lock _(m_StreamsMutex);
-        const bool       bSomeStreamRequires = std::ranges::any_of(
-            m_Streams,
-            [&category, eVerbosity, threadId, messageTime, svFile, svFunction, nLine](const auto& stream)
+        std::shared_lock _(m_InterceptorsMutex);
+        const bool       bSomeInterceptorRequires = std::ranges::any_of(
+            m_Interceptors,
+            [&category, eVerbosity, threadId, messageTime, svFile, svFunction, nLine](
+                const logger_interceptor* pInterceptor)
             {
-                return stream->log_unconditionally_required(
-                    category,
-                    eVerbosity,
-                    threadId,
-                    messageTime,
-                    svFile,
-                    svFunction,
-                    nLine);
+                return pInterceptor
+                    ->requires_message(category, eVerbosity, threadId, messageTime, svFile, svFunction, nLine);
             });
-        if (bSomeStreamRequires)
-            eMessageNecessity |= message_necessity_type::one_of_streams_requires;
+        if (bSomeInterceptorRequires)
+            eMessageNecessity |= message_necessity_type::interceptor_requires;
     }
 
     {
