@@ -115,13 +115,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a6fb375486109ec22cc1a1de5b10d2877"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqx_1_1asserts__manager.html#a6fb375486109ec22cc1a1de5b10d2877">remove_interceptor</a> (const void *pOwner)</td></tr>
 <tr class="memdesc:a6fb375486109ec22cc1a1de5b10d2877"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove an interceptor, waiting for callbacks already in progress.  <a href="classqx_1_1asserts__manager.html#a6fb375486109ec22cc1a1de5b10d2877">More...</a><br /></td></tr>
 <tr class="separator:a6fb375486109ec22cc1a1de5b10d2877"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0644db5bf42dff7fe18aa49080e7d8ae"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classqx_1_1threads__shared.html">threads_shared</a>&lt; <a class="el" href="classqx_1_1delegate.html">on_error_delegate</a>, std::recursive_mutex &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqx_1_1asserts__manager.html#a0644db5bf42dff7fe18aa49080e7d8ae">get_on_error</a> () noexcept</td></tr>
+<tr class="memdesc:a0644db5bf42dff7fe18aa49080e7d8ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the delegate executed after an assertion is logged.  <a href="classqx_1_1asserts__manager.html#a0644db5bf42dff7fe18aa49080e7d8ae">More...</a><br /></td></tr>
+<tr class="separator:a0644db5bf42dff7fe18aa49080e7d8ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Determines assertions behavior. </p>
 <dl class="section author"><dt>Author</dt><dd>Khrapov </dd></dl>
 <dl class="section date"><dt>Date</dt><dd>4.01.2026 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="asserts__manager_8h_source.html#l00058">58</a> of file <a class="el" href="asserts__manager_8h_source.html">asserts_manager.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="asserts__manager_8h_source.html#l00059">59</a> of file <a class="el" href="asserts__manager_8h_source.html">asserts_manager.h</a>.</p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
 <a id="a612cbc46448900b37ba9fe394e0409dd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a612cbc46448900b37ba9fe394e0409dd">&#9670;&nbsp;</a></span>add_interceptor()</h2>
@@ -166,7 +169,7 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="asserts__manager_8inl_source.html#l00097">97</a> of file <a class="el" href="asserts__manager_8inl_source.html">asserts_manager.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="asserts__manager_8inl_source.html#l00095">95</a> of file <a class="el" href="asserts__manager_8inl_source.html">asserts_manager.inl</a>.</p>
 
 </div>
 </div>
@@ -296,7 +299,7 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="asserts__manager_8inl_source.html#l00078">78</a> of file <a class="el" href="asserts__manager_8inl_source.html">asserts_manager.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="asserts__manager_8inl_source.html#l00076">76</a> of file <a class="el" href="asserts__manager_8inl_source.html">asserts_manager.inl</a>.</p>
 
 </div>
 </div>
@@ -326,7 +329,37 @@ Public Member Functions</h2></td></tr>
 <p>Get config. </p>
 <dl class="section return"><dt>Returns</dt><dd>- a thread-safe copy of the current configuration </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="asserts__manager_8inl_source.html#l00085">85</a> of file <a class="el" href="asserts__manager_8inl_source.html">asserts_manager.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="asserts__manager_8inl_source.html#l00083">83</a> of file <a class="el" href="asserts__manager_8inl_source.html">asserts_manager.inl</a>.</p>
+
+</div>
+</div>
+<a id="a0644db5bf42dff7fe18aa49080e7d8ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0644db5bf42dff7fe18aa49080e7d8ae">&#9670;&nbsp;</a></span>get_on_error()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classqx_1_1threads__shared.html">threads_shared</a>&lt; <a class="el" href="classqx_1_1delegate.html">asserts_manager::on_error_delegate</a>, std::recursive_mutex &gt; &amp; qx::asserts_manager::get_on_error </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the delegate executed after an assertion is logged. </p>
+<dl class="section return"><dt>Returns</dt><dd>- delegate that takes the thread where the assertion is triggered </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="asserts__manager_8inl_source.html#l00112">112</a> of file <a class="el" href="asserts__manager_8inl_source.html">asserts_manager.inl</a>.</p>
 
 </div>
 </div>
@@ -362,7 +395,7 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="asserts__manager_8inl_source.html#l00103">103</a> of file <a class="el" href="asserts__manager_8inl_source.html">asserts_manager.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="asserts__manager_8inl_source.html#l00101">101</a> of file <a class="el" href="asserts__manager_8inl_source.html">asserts_manager.inl</a>.</p>
 
 </div>
 </div>
@@ -398,7 +431,7 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="asserts__manager_8inl_source.html#l00091">91</a> of file <a class="el" href="asserts__manager_8inl_source.html">asserts_manager.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="asserts__manager_8inl_source.html#l00089">89</a> of file <a class="el" href="asserts__manager_8inl_source.html">asserts_manager.inl</a>.</p>
 
 </div>
 </div>

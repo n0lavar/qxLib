@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.9.1"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>qxLib: include/qx/asserts/error_context_stream.h File Reference</title>
+<title>qxLib: include/qx/testing/expected_event.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -61,38 +61,41 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li><li class="navelem"><a class="el" href="dir_6159fad94d64d847460e6e9a559e7dc6.html">qx</a></li><li class="navelem"><a class="el" href="dir_287a94a0c82e984a1911dafc39374558.html">asserts</a></li>  </ul>
+<li class="navelem"><a class="el" href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li><li class="navelem"><a class="el" href="dir_6159fad94d64d847460e6e9a559e7dc6.html">qx</a></li><li class="navelem"><a class="el" href="dir_1551212fb0b1b9bb762ad0d4695b9cc3.html">testing</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a>  </div>
   <div class="headertitle">
-<div class="title">error_context_stream.h File Reference</div>  </div>
+<div class="title">expected_event.h File Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;<a class="el" href="contains_8h_source.html">qx/algo/contains.h</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="base__logger__stream_8h_source.html">qx/logger/base_logger_stream.h</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="threads__shared_8h_source.html">qx/memory/threads_shared.h</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="unique__ref_8h_source.html">qx/memory/unique_ref.h</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="delegate_8h_source.html">qx/patterns/delegate.h</a>&gt;</code><br />
-<code>#include &lt;unordered_map&gt;</code><br />
-<code>#include &lt;<a class="el" href="error__context__stream_8inl_source.html">qx/asserts/error_context_stream.inl</a>&gt;</code><br />
+<div class="textblock"><code>#include &lt;<a class="el" href="category_8h_source.html">qx/category.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="format_8h_source.html">qx/containers/string/format.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="string_8h_source.html">qx/containers/string/string.h</a>&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
+<code>#include &lt;regex&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
+<code>#include &lt;<a class="el" href="expected__event_8inl_source.html">qx/testing/expected_event.inl</a>&gt;</code><br />
 </div>
-<p><a href="error__context__stream_8h_source.html">Go to the source code of this file.</a></p>
+<p><a href="expected__event_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqx_1_1error__context__stream.html">qx::error_context_stream</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A stream that allows capturing all messages and redirecting them to error contexts.  <a href="classqx_1_1error__context__stream.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqx_1_1details_1_1expected__string.html">qx::details::expected_string</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Matches strings against an expected text or a regex pattern.  <a href="classqx_1_1details_1_1expected__string.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classqx_1_1details_1_1expected__event__builder.html">qx::details::expected_event_builder&lt; builder_t &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Selects the properties common to all events with a source location and the number of expected occurrences.  <a href="classqx_1_1details_1_1expected__event__builder.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><dl class="section author"><dt>Author</dt><dd>Khrapov </dd></dl>
-<dl class="section date"><dt>Date</dt><dd>10.02.2026 </dd></dl>
+<dl class="section date"><dt>Date</dt><dd>25.12.2026 </dd></dl>
 <dl class="section copyright"><dt>Copyright</dt><dd>© Nick Khrapov, 2026. All right reserved. </dd></dl>
 
-<p class="definition">Definition in file <a class="el" href="error__context__stream_8h_source.html">error_context_stream.h</a>.</p>
+<p class="definition">Definition in file <a class="el" href="expected__event_8h_source.html">expected_event.h</a>.</p>
 </div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

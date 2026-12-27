@@ -77,6 +77,15 @@ $(function() {
  <a href="classqx_1_1error__context.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="error__context_8h_source.html">error_context.h</a>&gt;</code></p>
+<div class="dynheader">
+Inheritance diagram for qx::error_context:</div>
+<div class="dyncontent">
+ <div class="center">
+  <img src="classqx_1_1error__context.png" usemap="#qx::error_5Fcontext_map" alt=""/>
+  <map id="qx::error_5Fcontext_map" name="qx::error_5Fcontext_map">
+<area href="classqx_1_1logger__interceptor.html" title="Interface for reading and changing messages before they are logged." alt="qx::logger_interceptor" shape="rect" coords="0,0,134,24"/>
+  </map>
+</div></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -86,7 +95,7 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Collects all log messages in the scope of its lifetime and outputs them when any assertion is triggered. Particularly useful in multithreaded context where many threads write simultaneously, allowing seeing a clear thread output. </p>
-<p>Requires <a class="el" href="classqx_1_1error__context__stream.html" title="A stream that allows capturing all messages and redirecting them to error contexts.">qx::error_context_stream</a> to be added to the logger to work. Does not display anything if there were no log messages. Otherwise, it displays the header, all messages, and then the footer for visual differentiation. Doesn't catch constexpr verbosity erased messages. </p><dl class="section warning"><dt>Warning</dt><dd>Does not support fibres and coroutines (thread switching) </dd></dl>
+<p>Does not display anything if there were no log messages. Otherwise, it displays the header, all messages, and then the footer for visual differentiation. Doesn't catch constexpr verbosity erased messages and doesn't apply category formatters. The logger must not be replaced with <a class="el" href="logger_8h.html#a705af1656bed66d325b0471e7379d998" title="Override the logger instance used in QX_LOG macros.">set_logger()</a> during the lifetime of this object. </p><dl class="section warning"><dt>Warning</dt><dd>Does not support fibres and coroutines (thread switching) </dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Khrapov </dd></dl>
 <dl class="section date"><dt>Date</dt><dd>10.02.2026 </dd></dl>
 

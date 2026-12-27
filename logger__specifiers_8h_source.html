@@ -90,7 +90,7 @@ $(function() {
 <div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;{</div>
 <div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160; </div>
 <div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="comment">// Values that can be used in logger patterns.</span></div>
-<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment">// Must be kept in line with format_log_specifiers().</span></div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment">// Must be kept in line with append_log_specifiers().</span></div>
 <div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">enum class</span> logger_specifiers</div>
 <div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;{</div>
 <div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;    <span class="comment">// Type: `qx::category`</span></div>
@@ -153,8 +153,8 @@ $(function() {
 <div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;compile_pattern_result <a class="code" href="logger__specifiers_8h.html#ab5e5ae72453bddba8b657fe657267db6">compile_pattern</a>(basic_string&lt;char_t, traits_t&gt;&amp; sPattern) noexcept;</div>
 <div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;<span class="comment">/**</span></div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;<span class="comment">    @brief  Format sStorage using qx::logger_specifiers</span></div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;<span class="comment">    @param  sStorage    - where to put the result</span></div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;<span class="comment">    @brief  Append a log line formatted using qx::logger_specifiers</span></div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;<span class="comment">    @param  sStorage    - string to append to, its content is kept</span></div>
 <div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;<span class="comment">    @param  svPattern   - formatting pattern, see qx::logger_specifiers</span></div>
 <div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;<span class="comment">    @param  category    - code category</span></div>
 <div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;<span class="comment">    @param  eVerbosity  - message verbosity</span></div>
@@ -165,7 +165,7 @@ $(function() {
 <div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;<span class="comment">    @param  nLine       - code line number</span></div>
 <div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;<span class="comment">    @param  svMessage   - user message string</span></div>
 <div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;<span class="comment">**/</span></div>
-<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;<span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code" href="logger__specifiers_8h.html#a8911f66d38926cfdae16d16194d272c6">format_log_specifiers</a>(</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;<span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code" href="logger__specifiers_8h.html#a6f2e69ed3f4ac92f25364ab275d7e3a2">append_log_specifiers</a>(</div>
 <div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    <span class="keywordtype">string</span>&amp;                               sStorage,</div>
 <div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    string_view                           svPattern,</div>
 <div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;    <span class="keyword">const</span> category&amp;                       category,</div>
@@ -181,7 +181,7 @@ $(function() {
 <div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
 <div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;<span class="preprocessor">#include &lt;<a class="code" href="logger__specifiers_8inl.html">qx/logger/logger_specifiers.inl</a>&gt;</span></div>
 <div class="ttc" id="acategory_8h_html"><div class="ttname"><a href="category_8h.html">category.h</a></div></div>
-<div class="ttc" id="alogger__specifiers_8h_html_a8911f66d38926cfdae16d16194d272c6"><div class="ttname"><a href="logger__specifiers_8h.html#a8911f66d38926cfdae16d16194d272c6">qx::format_log_specifiers</a></div><div class="ttdeci">void format_log_specifiers(string &amp;sStorage, string_view svPattern, const category &amp;category, verbosity eVerbosity, std::thread::id threadId, std::chrono::system_clock::time_point messageTime, string_view svFile, string_view svFunction, int nLine, string_view svMessage)</div><div class="ttdoc">Format sStorage using qx::logger_specifiers.</div><div class="ttdef"><b>Definition:</b> <a href="logger__specifiers_8inl_source.html#l00178">logger_specifiers.inl:178</a></div></div>
+<div class="ttc" id="alogger__specifiers_8h_html_a6f2e69ed3f4ac92f25364ab275d7e3a2"><div class="ttname"><a href="logger__specifiers_8h.html#a6f2e69ed3f4ac92f25364ab275d7e3a2">qx::append_log_specifiers</a></div><div class="ttdeci">void append_log_specifiers(string &amp;sStorage, string_view svPattern, const category &amp;category, verbosity eVerbosity, std::thread::id threadId, std::chrono::system_clock::time_point messageTime, string_view svFile, string_view svFunction, int nLine, string_view svMessage)</div><div class="ttdoc">Append a log line formatted using qx::logger_specifiers.</div><div class="ttdef"><b>Definition:</b> <a href="logger__specifiers_8inl_source.html#l00178">logger_specifiers.inl:178</a></div></div>
 <div class="ttc" id="alogger__specifiers_8h_html_ab5e5ae72453bddba8b657fe657267db6"><div class="ttname"><a href="logger__specifiers_8h.html#ab5e5ae72453bddba8b657fe657267db6">qx::compile_pattern</a></div><div class="ttdeci">compile_pattern_result compile_pattern(basic_string&lt; char_t, traits_t &gt; &amp;sPattern) noexcept</div><div class="ttdoc">Compile an fmt pattern with named arguments into replacement fields.</div><div class="ttdef"><b>Definition:</b> <a href="logger__specifiers_8inl_source.html#l00048">logger_specifiers.inl:48</a></div></div>
 <div class="ttc" id="alogger__specifiers_8inl_html"><div class="ttname"><a href="logger__specifiers_8inl.html">logger_specifiers.inl</a></div></div>
 <div class="ttc" id="astring__converters_8h_html"><div class="ttname"><a href="string__converters_8h.html">string_converters.h</a></div></div>

@@ -1,16 +1,16 @@
 var searchData=
 [
-  ['addressable_5fpriority_5fqueue_994',['addressable_priority_queue',['../classqx_1_1addressable__priority__queue.html',1,'qx']]],
-  ['addressable_5fpriority_5fqueue_5fconst_5fiterator_995',['addressable_priority_queue_const_iterator',['../classqx_1_1details_1_1addressable__priority__queue__const__iterator.html',1,'qx::details']]],
-  ['all_5fof_996',['all_of',['../structqx_1_1tuple__utils_1_1all__of.html',1,'qx::tuple_utils']]],
-  ['all_5fof_3c_20predicate_5ft_2c_20std_3a_3atuple_3c_20args_5ft_2e_2e_2e_20_3e_20_3e_997',['all_of&lt; predicate_t, std::tuple&lt; args_t... &gt; &gt;',['../structqx_1_1tuple__utils_1_1all__of_3_01predicate__t_00_01std_1_1tuple_3_01args__t_8_8_8_01_4_01_4.html',1,'qx::tuple_utils']]],
-  ['assert_5fcomparison_998',['assert_comparison',['../classqx_1_1details_1_1assert__comparison.html',1,'qx::details']]],
-  ['assert_5foperation_5fsymbol_999',['assert_operation_symbol',['../structqx_1_1details_1_1assert__operation__symbol.html',1,'qx::details']]],
-  ['assert_5foperation_5fsymbol_3c_20std_3a_3aequal_5fto_3c_3e_20_3e_1000',['assert_operation_symbol&lt; std::equal_to&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1equal__to_3_4_01_4.html',1,'qx::details']]],
-  ['assert_5foperation_5fsymbol_3c_20std_3a_3agreater_3c_3e_20_3e_1001',['assert_operation_symbol&lt; std::greater&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1greater_3_4_01_4.html',1,'qx::details']]],
-  ['assert_5foperation_5fsymbol_3c_20std_3a_3agreater_5fequal_3c_3e_20_3e_1002',['assert_operation_symbol&lt; std::greater_equal&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1greater__equal_3_4_01_4.html',1,'qx::details']]],
-  ['assert_5foperation_5fsymbol_3c_20std_3a_3aless_3c_3e_20_3e_1003',['assert_operation_symbol&lt; std::less&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1less_3_4_01_4.html',1,'qx::details']]],
-  ['assert_5foperation_5fsymbol_3c_20std_3a_3aless_5fequal_3c_3e_20_3e_1004',['assert_operation_symbol&lt; std::less_equal&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1less__equal_3_4_01_4.html',1,'qx::details']]],
-  ['assert_5foperation_5fsymbol_3c_20std_3a_3anot_5fequal_5fto_3c_3e_20_3e_1005',['assert_operation_symbol&lt; std::not_equal_to&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1not__equal__to_3_4_01_4.html',1,'qx::details']]],
-  ['asserts_5fmanager_1006',['asserts_manager',['../classqx_1_1asserts__manager.html',1,'qx']]]
+  ['addressable_5fpriority_5fqueue_1003',['addressable_priority_queue',['../classqx_1_1addressable__priority__queue.html',1,'qx']]],
+  ['addressable_5fpriority_5fqueue_5fconst_5fiterator_1004',['addressable_priority_queue_const_iterator',['../classqx_1_1details_1_1addressable__priority__queue__const__iterator.html',1,'qx::details']]],
+  ['all_5fof_1005',['all_of',['../structqx_1_1tuple__utils_1_1all__of.html',1,'qx::tuple_utils']]],
+  ['all_5fof_3c_20predicate_5ft_2c_20std_3a_3atuple_3c_20args_5ft_2e_2e_2e_20_3e_20_3e_1006',['all_of&lt; predicate_t, std::tuple&lt; args_t... &gt; &gt;',['../structqx_1_1tuple__utils_1_1all__of_3_01predicate__t_00_01std_1_1tuple_3_01args__t_8_8_8_01_4_01_4.html',1,'qx::tuple_utils']]],
+  ['assert_5fcomparison_1007',['assert_comparison',['../classqx_1_1details_1_1assert__comparison.html',1,'qx::details']]],
+  ['assert_5foperation_5fsymbol_1008',['assert_operation_symbol',['../structqx_1_1details_1_1assert__operation__symbol.html',1,'qx::details']]],
+  ['assert_5foperation_5fsymbol_3c_20std_3a_3aequal_5fto_3c_3e_20_3e_1009',['assert_operation_symbol&lt; std::equal_to&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1equal__to_3_4_01_4.html',1,'qx::details']]],
+  ['assert_5foperation_5fsymbol_3c_20std_3a_3agreater_3c_3e_20_3e_1010',['assert_operation_symbol&lt; std::greater&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1greater_3_4_01_4.html',1,'qx::details']]],
+  ['assert_5foperation_5fsymbol_3c_20std_3a_3agreater_5fequal_3c_3e_20_3e_1011',['assert_operation_symbol&lt; std::greater_equal&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1greater__equal_3_4_01_4.html',1,'qx::details']]],
+  ['assert_5foperation_5fsymbol_3c_20std_3a_3aless_3c_3e_20_3e_1012',['assert_operation_symbol&lt; std::less&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1less_3_4_01_4.html',1,'qx::details']]],
+  ['assert_5foperation_5fsymbol_3c_20std_3a_3aless_5fequal_3c_3e_20_3e_1013',['assert_operation_symbol&lt; std::less_equal&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1less__equal_3_4_01_4.html',1,'qx::details']]],
+  ['assert_5foperation_5fsymbol_3c_20std_3a_3anot_5fequal_5fto_3c_3e_20_3e_1014',['assert_operation_symbol&lt; std::not_equal_to&lt;&gt; &gt;',['../structqx_1_1details_1_1assert__operation__symbol_3_01std_1_1not__equal__to_3_4_01_4.html',1,'qx::details']]],
+  ['asserts_5fmanager_1015',['asserts_manager',['../classqx_1_1asserts__manager.html',1,'qx']]]
 ];
