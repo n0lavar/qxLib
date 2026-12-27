@@ -11,6 +11,7 @@
 #include <qx/macros/config.h>
 #include <qx/meta/qualifiers.h>
 
+#include <exception>
 #include <utility>
 
 #include <qx/macros/common.inl>
@@ -20,6 +21,17 @@
     @param ... - one or more variables
 **/
 #define QX_UNUSED(...) ((void)sizeof(__VA_ARGS__))
+
+/**
+    @def   QX_THROW
+    @brief Throws an exception or, if the exceptions are disabled, terminates the program
+    @param ... - exception to throw, it isn't evaluated if the exceptions are disabled
+**/
+#if QX_EXCEPTIONS
+    #define QX_THROW(...) throw __VA_ARGS__
+#else
+    #define QX_THROW(...) std::terminate()
+#endif
 
 /**
     @def     QX_EMPTY_MACRO

@@ -9,6 +9,7 @@
 #pragma once
 
 #include <qx/containers/string/string_view.h>
+#include <qx/macros/common.h>
 
 #ifndef QX_CONF_COMPILE_TIME_VERBOSITY
     #define QX_CONF_COMPILE_TIME_VERBOSITY qx::verbosity::detailed
@@ -59,7 +60,7 @@ struct QX_FMT_NS::formatter<qx::verbosity, char_t>
         }
 
         if (it != ctx.end() && *it != QX_CHAR_PREFIX(char_t, '}'))
-            throw QX_FMT_NS::format_error("unknown spec");
+            QX_THROW(QX_FMT_NS::format_error("unknown spec"));
 
         return it;
     }

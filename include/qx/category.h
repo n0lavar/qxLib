@@ -149,7 +149,7 @@ struct QX_FMT_NS::formatter<qx::category, char_t>
         }
 
         if (it != ctx.end() && *it != QX_CHAR_PREFIX(char_t, '}'))
-            throw QX_FMT_NS::format_error("unknown spec");
+            QX_THROW(QX_FMT_NS::format_error("unknown spec"));
 
         return it;
     }

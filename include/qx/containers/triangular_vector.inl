@@ -216,7 +216,7 @@ template<class T>
 inline typename triangular_vector<T>::reference triangular_vector<T>::at(size_type nIndex)
 {
     if (nIndex >= size())
-        throw std::out_of_range("invalid string position");
+        QX_THROW(std::out_of_range("invalid string position"));
 
     return m_pData[nIndex];
 }

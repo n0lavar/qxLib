@@ -8,17 +8,26 @@ function(add_compile_options_for_configs _target _configs _options)
     endforeach()
 endfunction()
 
+# Set the compiler and linker options of a target
+#   QX_EXCEPTIONS - enable the exceptions, they are disabled by default
 function(set_target_options _target)
+    cmake_parse_arguments(PARSE_ARGV 1 _arg "QX_EXCEPTIONS" "" "")
+    if(_arg_UNPARSED_ARGUMENTS)
+        message(FATAL_ERROR "Options of ${_target}: unknown arguments '${_arg_UNPARSED_ARGUMENTS}'")
+    endif()
+
+    # MSVC-like compilers disable the exceptions by default, the others enable them
+    if(MSVC AND _arg_QX_EXCEPTIONS)
+        target_compile_options(${_target} PRIVATE /EHsc)
+    elseif(NOT MSVC AND NOT _arg_QX_EXCEPTIONS)
+        target_compile_options(${_target} PRIVATE -fno-exceptions)
+    endif()
 
     if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 
         # enable all warnings: MSVC-like clang-cl maps -Wall to -Weverything, plain clang needs it explicitly, GCC has no -Weverything
         if(MSVC)
-            target_compile_options(${_target} PRIVATE
-                # exceptions support
-                /EHsc
-                -Wall
-            )
+            target_compile_options(${_target} PRIVATE -Wall)
         elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
             target_compile_options(${_target} PRIVATE -Weverything)
         else()
@@ -96,9 +105,6 @@ function(set_target_options _target)
         string(REGEX REPLACE "bin/.+" "include" MSVC_INCLUDE_PATH ${CMAKE_CXX_COMPILER})
 
         target_compile_options(${_target} PRIVATE
-            # exceptions support
-            /EHsc
-
             # MSVC requires it for __VA_OPT__, despite being C++20 feature
             /Zc:preprocessor
 

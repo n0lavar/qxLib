@@ -69,7 +69,7 @@ macro(qx_setup_test_target _target)
         )
     endif()
 
-    set_target_options(${_target})
+    set_target_options(${_target} QX_EXCEPTIONS)
 
     if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         # header-only library: polymorphic classes cannot have an out-of-line key function (Itanium ABI only)

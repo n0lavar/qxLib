@@ -122,7 +122,7 @@ _Pragma("GCC diagnostic pop");
     #define QX_WITH_DEBUG_INFO QX_DEBUG || QX_REL_WITH_DEBUG_INFO
 #endif
 
-//----------------------------------- linkage ----------------------------------
+//------------------------------------- Misc -----------------------------------
 
 #ifndef QX_API
     /**
@@ -132,4 +132,10 @@ _Pragma("GCC diagnostic pop");
                  it as the import macro.
     **/
     #define QX_API
+#endif
+
+#ifdef __cpp_exceptions
+    #define QX_EXCEPTIONS 1
+#else
+    #define QX_EXCEPTIONS 0
 #endif

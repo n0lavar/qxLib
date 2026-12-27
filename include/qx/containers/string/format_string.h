@@ -10,6 +10,7 @@
 
 #include <qx/containers/string/string_utils.h>
 #include <qx/containers/string/string_view.h>
+#include <qx/macros/common.h>
 
 namespace qx
 {
@@ -63,7 +64,7 @@ struct basic_formatter
         auto it = ctx.begin();
 
         if (it != ctx.end() && *it != QX_CHAR_PREFIX(char_t, '}'))
-            throw QX_FMT_NS::format_error("unknown spec");
+            QX_THROW(QX_FMT_NS::format_error("unknown spec"));
 
         return it;
     }
@@ -90,7 +91,7 @@ struct short_info_formatter
         }
 
         if (it != ctx.end() && *it != QX_CHAR_PREFIX(char_t, '}'))
-            throw QX_FMT_NS::format_error("unknown spec");
+            QX_THROW(QX_FMT_NS::format_error("unknown spec"));
 
         return it;
     }

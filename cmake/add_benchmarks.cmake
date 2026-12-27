@@ -60,7 +60,7 @@ macro(add_benchmarks
                 benchmark::benchmark
             )
 
-            set_target_options(${_target})
+            set_target_options(${_target} QX_EXCEPTIONS)
             set_benchmark_options(${_target})
             target_link_libraries(${_target} PRIVATE
                 ${BENCHMARK_LIBRARIES}

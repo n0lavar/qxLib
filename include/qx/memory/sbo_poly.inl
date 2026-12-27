@@ -93,7 +93,7 @@ void sbo_poly<base_t, nSBOSize_>::assign(derived_t&& object)
     m_Operations = nullptr;
 
     if (!m_Data.resize(get_storage_size<stored_t>()))
-        throw std::bad_alloc();
+        QX_THROW(std::bad_alloc());
 
     new (get_object<stored_t>(m_Data)) stored_t(std::forward<derived_t>(object));
     m_Operations = &get_operations<stored_t>();

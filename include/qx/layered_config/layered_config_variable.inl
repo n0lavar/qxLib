@@ -98,11 +98,11 @@ consteval layered_config_variable_builder<T> layered_config_variable_builder<T>:
 {
     m_Data.svFullCommandLineName = svFullName;
     if (!m_Data.svFullCommandLineName.starts_with(QXT("--")))
-        throw QXT("Full command line name must start with --");
+        QX_THROW(QXT("Full command line name must start with --"));
 
     m_Data.svShortCommandLineName = svShortName;
     if (!m_Data.svShortCommandLineName.empty() && !m_Data.svShortCommandLineName.starts_with(QXT("-")))
-        throw QXT("Short command line name must start with -");
+        QX_THROW(QXT("Short command line name must start with -"));
 
     return *this;
 }

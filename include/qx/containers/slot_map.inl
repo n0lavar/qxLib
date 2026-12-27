@@ -243,11 +243,8 @@ constexpr typename slot_map<T>::key_type slot_map<T>::construct_in_free_slot(arg
     slot&     freeSlot      = m_Slots[nIndex];
     const u32 nNextFreeSlot = freeSlot.nNextFreeSlot;
 
-    if constexpr (std::is_nothrow_constructible_v<T, args_t&&...>)
-    {
-        std::construct_at(&freeSlot.value, std::forward<args_t>(args)...);
-    }
-    else
+#if QX_EXCEPTIONS
+    if constexpr (!std::is_nothrow_constructible_v<T, args_t&&...>)
     {
         try
         {
@@ -259,6 +256,11 @@ constexpr typename slot_map<T>::key_type slot_map<T>::construct_in_free_slot(arg
             std::construct_at(&freeSlot.nNextFreeSlot, nNextFreeSlot);
             throw;
         }
+    }
+    else
+#endif
+    {
+        std::construct_at(&freeSlot.value, std::forward<args_t>(args)...);
     }
 
     m_nFreeSlotHead = nNextFreeSlot;
