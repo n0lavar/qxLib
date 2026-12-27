@@ -10,7 +10,7 @@ Features:
   QX_SET_FILE_CATEGORY(CatMySystem);
   ```
   ...is used by all `QX_LOG` in that file.  
-  If no category is specified, the default category `CatDefault` is used.  
+  If no category is specified, the default category `CatDefault` is used. To make it a compile error, define `QX_CONF_USE_DEFAULT_CATEGORY` as 0.  
   You can also specify a category manually using `QX_LOG_C`, which will override the file category.
 - Multiple streams and extensibility:  
   You can add multiple streams to your logger, including ones provided by the library (output to standard output, to a file, to memory, and to the debug window in your IDE) or custom ones. You can also override the global logger used by `QX_LOG` with your own implementation.

@@ -11,10 +11,20 @@
 #include <qx/containers/string/string_hash.h>
 #include <qx/containers/string/string_utils.h>
 #include <qx/macros/common.h>
+#include <qx/macros/static_assert.h>
 #include <qx/render/color.h>
 #include <qx/verbosity.h>
 
 #include <optional>
+
+#ifndef QX_CONF_USE_DEFAULT_CATEGORY
+    /**
+        @brief   Use CatDefault in the files without QX_SET_FILE_CATEGORY
+        @details Enabled by default. If it's 0, getting the category of such a file is a compile error, so every log and
+                 assert must have a category. CatDefault can still be used explicitly.
+    **/
+    #define QX_CONF_USE_DEFAULT_CATEGORY 1
+#endif
 
 /**
     @brief Define a category
@@ -42,7 +52,7 @@
 
 /**
     @brief Get category defined in QX_SET_FILE_CATEGORY
-           If there is none, CatDefault will be used
+           If there is none, see QX_CONF_USE_DEFAULT_CATEGORY
 **/
 #define QX_GET_FILE_CATEGORY() qx::details::file_category<qx::djb2a_hash(QX_SHORT_FILE)>::get()
 
@@ -125,6 +135,9 @@ struct file_category
 {
     static constexpr const category& get() noexcept
     {
+#if !QX_CONF_USE_DEFAULT_CATEGORY
+        QX_STATIC_ASSERT_NO_INSTANTIATION("The file has no category, set it with QX_SET_FILE_CATEGORY");
+#endif
         return CatDefault;
     }
 };

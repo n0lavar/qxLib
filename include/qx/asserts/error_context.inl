@@ -7,6 +7,8 @@
 
 **/
 
+QX_SET_FILE_CATEGORY(CatDefault);
+
 namespace qx
 {
 
