@@ -139,8 +139,8 @@ $(function() {
 <div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;<span class="comment">             A matched QX_EXPECT or QX_ENSURE suppresses logging, the assertion callback and debug break;</span></div>
 <div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="comment">             QX_EXPECT control-flow variants still perform their return, break or continue. QX_ENSURE and</span></div>
 <div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;<span class="comment">             QX_ASSERT are disabled when QX_WITH_DEBUG_ASSERTS is false. A matched QX_ASSERT or QX_VERIFY</span></div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;<span class="comment">             also suppresses reporting and debug break, but still calls the fatal exit handler. With the default</span></div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;<span class="comment">             handler the process terminates without unwinding, so this object&#39;s destructor cannot report the count.</span></div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;<span class="comment">             also suppresses reporting and debug break, but still calls the fatal exit handler. The process</span></div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;<span class="comment">             terminates without unwinding, so this object&#39;s destructor cannot report the count.</span></div>
 <div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;<span class="comment">             Otherwise the destructor calls the mismatch handler if the observed count differs from the expected count.</span></div>
 <div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;<span class="comment">    @author  Khrapov</span></div>
 <div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;<span class="comment">    @date    31.10.2026</span></div>

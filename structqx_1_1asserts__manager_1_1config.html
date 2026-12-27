@@ -66,15 +66,48 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="structqx_1_1asserts__manager_1_1config-members.html">List of all members</a>  </div>
   <div class="headertitle">
 <div class="title">qx::asserts_manager::config Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-attribs"></a>
+Public Attributes</h2></td></tr>
+<tr class="memitem:a07109f8e58a032cfd427d15ac690ffcf"><td class="memItemLeft" align="right" valign="top">exit_func&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structqx_1_1asserts__manager_1_1config.html#a07109f8e58a032cfd427d15ac690ffcf">onExit</a></td></tr>
+<tr class="memdesc:a07109f8e58a032cfd427d15ac690ffcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called in fatal assertions to end the process.  <a href="structqx_1_1asserts__manager_1_1config.html#a07109f8e58a032cfd427d15ac690ffcf">More...</a><br /></td></tr>
+<tr class="separator:a07109f8e58a032cfd427d15ac690ffcf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock">
 <p class="definition">Definition at line <a class="el" href="asserts__manager_8h_source.html#l00073">73</a> of file <a class="el" href="asserts__manager_8h_source.html">asserts_manager.h</a>.</p>
-</div><hr/>The documentation for this struct was generated from the following file:<ul>
+</div><h2 class="groupheader">Member Data Documentation</h2>
+<a id="a07109f8e58a032cfd427d15ac690ffcf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a07109f8e58a032cfd427d15ac690ffcf">&#9670;&nbsp;</a></span>onExit</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">exit_func qx::asserts_manager::config::onExit</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= [](<span class="keyword">const</span> category&amp; category, assert_type eAssertType)</div>
+<div class="line">        {</div>
+<div class="line">            </div>
+<div class="line">            std::exit(0); </div>
+<div class="line">        }</div>
+</div><!-- fragment -->
+<p>Called in fatal assertions to end the process. </p>
+<p>It may call std::exit(), std::terminate() or a similar function itself. If it returns, std::terminate() is called unconditionally. </p>
+
+<p class="definition">Definition at line <a class="el" href="asserts__manager_8h_source.html#l00080">80</a> of file <a class="el" href="asserts__manager_8h_source.html">asserts_manager.h</a>.</p>
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
 <li>include/qx/asserts/<a class="el" href="asserts__manager_8h_source.html">asserts_manager.h</a></li>
 </ul>
 </div><!-- contents -->
