@@ -78,6 +78,8 @@ inline void asserts_manager::exit(const category& category, assert_type eAssertT
     const config currentConfig = get_config();
     if (currentConfig.onExit)
         currentConfig.onExit(category, eAssertType);
+
+    std::terminate();
 }
 
 inline asserts_manager::config asserts_manager::get_config() const

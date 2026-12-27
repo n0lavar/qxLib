@@ -72,6 +72,11 @@ public:
 
     struct config
     {
+        /**
+            @brief   Called in fatal assertions to end the process
+            @details It may call std::exit(), std::terminate() or a similar function itself.
+                     If it returns, std::terminate() is called unconditionally.
+        **/
         exit_func onExit = [](const category& category, assert_type eAssertType)
         {
             // Configurable fatal-assertion handler exits normally to avoid a second report.
@@ -137,11 +142,12 @@ public:
         i32             nLine);
 
     /**
-        @brief Called in fatal assertions to exit the application
-        @param category    - a category of the assertion (file wide or manually specified)
-        @param eAssertType - an assertion type
+        @brief   Called in fatal assertions to exit the application
+        @details Calls config::onExit. If it isn't set or returns, the process is terminated.
+        @param   category    - a category of the assertion (file wide or manually specified)
+        @param   eAssertType - an assertion type
     **/
-    void exit(const category& category, assert_type eAssertType);
+    [[noreturn]] void exit(const category& category, assert_type eAssertType);
 
     /**
         @brief  Get config

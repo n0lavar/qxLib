@@ -68,8 +68,8 @@ private:
              A matched QX_EXPECT or QX_ENSURE suppresses logging, the assertion callback and debug break;
              QX_EXPECT control-flow variants still perform their return, break or continue. QX_ENSURE and
              QX_ASSERT are disabled when QX_WITH_DEBUG_ASSERTS is false. A matched QX_ASSERT or QX_VERIFY
-             also suppresses reporting and debug break, but still calls the fatal exit handler. With the default
-             handler the process terminates without unwinding, so this object's destructor cannot report the count.
+             also suppresses reporting and debug break, but still calls the fatal exit handler. The process
+             terminates without unwinding, so this object's destructor cannot report the count.
              Otherwise the destructor calls the mismatch handler if the observed count differs from the expected count.
     @author  Khrapov
     @date    31.10.2026

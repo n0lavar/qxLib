@@ -283,7 +283,6 @@ protected:
     qx::string_view     m_svExpectedFile;
     i32                 m_nExpectedLine = 0;
 
-private:
     bool m_bHit = false;
 };
 
@@ -309,7 +308,6 @@ inline void assert_callback_tests_fixture::SetUp()
 
         m_bHit = true;
     };
-    config.onExit = nullptr;
 
     qx::asserts_manager::get_instance().set_config(std::move(config));
 }
@@ -318,6 +316,33 @@ inline void assert_callback_tests_fixture::TearDown()
 {
     EXPECT_TRUE(m_bHit || !QX_WITH_DEBUG_ASSERTS);
 
+    qx::asserts_manager::get_instance().set_config(qx::asserts_manager::config());
+}
+
+// A fatal assertion ends the process of the death test, so the checks of the callback are passed by the exit code
+class assert_fatal_callback_tests_fixture : public assert_callback_tests_fixture
+{
+protected:
+    void SetUp() override;
+
+    void TearDown() override;
+};
+
+inline void assert_fatal_callback_tests_fixture::SetUp()
+{
+    assert_callback_tests_fixture::SetUp();
+
+    auto config   = qx::asserts_manager::get_instance().get_config();
+    config.onExit = [this](const qx::category&, qx::assert_type)
+    {
+        std::exit(m_bHit && !HasFailure() ? 0 : 1);
+    };
+
+    qx::asserts_manager::get_instance().set_config(std::move(config));
+}
+
+inline void assert_fatal_callback_tests_fixture::TearDown()
+{
     qx::asserts_manager::get_instance().set_config(qx::asserts_manager::config());
 }
 
@@ -333,6 +358,20 @@ inline void assert_callback_tests_fixture::TearDown()
         this->m_nExpectedLine         = QX_LINE;                                      \
                                                                                       \
         macro_call;                                                                   \
+    }
+
+#define TEST_ON_FATAL_ASSERTION(macro_call, condition, category, assert_type, user_message) \
+    TEST_F(assert_fatal_callback_tests_fixture, QX_LINE_NAME(test_on_assertion))            \
+    {                                                                                       \
+        this->m_svExpectedCondition   = QXT(QX_STRINGIFY(condition));                       \
+        this->m_pExpectedCategory     = &category;                                          \
+        this->m_eExpectedAssertType   = assert_type;                                        \
+        this->m_svExpectedUserMessage = QXT(user_message);                                  \
+        this->m_sExpectedFunction     = qx::to_string(__FUNCTION__);                        \
+        this->m_svExpectedFile        = QXT(__FILE__);                                      \
+        this->m_nExpectedLine         = QX_LINE;                                            \
+                                                                                            \
+        EXPECT_EXIT({ macro_call; }, ::testing::ExitedWithCode(0), "");                     \
     }
 
 #define TEST_ON_ASSERTION_LOOP(macro_call, condition, category, assert_type, user_message) \
@@ -372,23 +411,25 @@ inline void assert_callback_tests_fixture::TearDown()
     }
 
 // clang-format off
-TEST_ON_ASSERTION(QX_ASSERT(false),                                                      false,       CatDefault,      qx::assert_type::assert, "");
-TEST_ON_ASSERTION(QX_ASSERT(false, "msg {}", 41),                                        false,       CatDefault,      qx::assert_type::assert, "msg 41");
-TEST_ON_ASSERTION(QX_ASSERT_C(false, CatAssertsTests),                                   false,       CatAssertsTests, qx::assert_type::assert, "");
-TEST_ON_ASSERTION(QX_ASSERT_C(false, CatAssertsTests, "msg {}", 41),                     false,       CatAssertsTests, qx::assert_type::assert, "msg 41");
-TEST_ON_ASSERTION(QX_ASSERT(QX_NO_ENTRY),                                                QX_NO_ENTRY, CatDefault,      qx::assert_type::assert, "");
-TEST_ON_ASSERTION(QX_ASSERT(QX_NO_ENTRY, "msg {}", 41),                                  QX_NO_ENTRY, CatDefault,      qx::assert_type::assert, "msg 41");
-TEST_ON_ASSERTION(QX_ASSERT_C(QX_NO_ENTRY, CatAssertsTests),                             QX_NO_ENTRY, CatAssertsTests, qx::assert_type::assert, "");
-TEST_ON_ASSERTION(QX_ASSERT_C(QX_NO_ENTRY, CatAssertsTests, "msg {}", 41),               QX_NO_ENTRY, CatAssertsTests, qx::assert_type::assert, "msg 41");
+#if QX_WITH_DEBUG_ASSERTS
+TEST_ON_FATAL_ASSERTION(QX_ASSERT(false),                                                false,       CatDefault,      qx::assert_type::assert, "");
+TEST_ON_FATAL_ASSERTION(QX_ASSERT(false, "msg {}", 41),                                  false,       CatDefault,      qx::assert_type::assert, "msg 41");
+TEST_ON_FATAL_ASSERTION(QX_ASSERT_C(false, CatAssertsTests),                             false,       CatAssertsTests, qx::assert_type::assert, "");
+TEST_ON_FATAL_ASSERTION(QX_ASSERT_C(false, CatAssertsTests, "msg {}", 41),               false,       CatAssertsTests, qx::assert_type::assert, "msg 41");
+TEST_ON_FATAL_ASSERTION(QX_ASSERT(QX_NO_ENTRY),                                          QX_NO_ENTRY, CatDefault,      qx::assert_type::assert, "");
+TEST_ON_FATAL_ASSERTION(QX_ASSERT(QX_NO_ENTRY, "msg {}", 41),                            QX_NO_ENTRY, CatDefault,      qx::assert_type::assert, "msg 41");
+TEST_ON_FATAL_ASSERTION(QX_ASSERT_C(QX_NO_ENTRY, CatAssertsTests),                       QX_NO_ENTRY, CatAssertsTests, qx::assert_type::assert, "");
+TEST_ON_FATAL_ASSERTION(QX_ASSERT_C(QX_NO_ENTRY, CatAssertsTests, "msg {}", 41),         QX_NO_ENTRY, CatAssertsTests, qx::assert_type::assert, "msg 41");
+#endif
                                                                                          
-TEST_ON_ASSERTION(QX_VERIFY(false),                                                      false,       CatDefault,      qx::assert_type::verify, "");
-TEST_ON_ASSERTION(QX_VERIFY(false, "msg {}", 41),                                        false,       CatDefault,      qx::assert_type::verify, "msg 41");
-TEST_ON_ASSERTION(QX_VERIFY_C(false, CatAssertsTests),                                   false,       CatAssertsTests, qx::assert_type::verify, "");
-TEST_ON_ASSERTION(QX_VERIFY_C(false, CatAssertsTests, "msg {}", 41),                     false,       CatAssertsTests, qx::assert_type::verify, "msg 41");
-TEST_ON_ASSERTION(QX_VERIFY(QX_NO_ENTRY),                                                QX_NO_ENTRY, CatDefault,      qx::assert_type::verify, "");
-TEST_ON_ASSERTION(QX_VERIFY(QX_NO_ENTRY, "msg {}", 41),                                  QX_NO_ENTRY, CatDefault,      qx::assert_type::verify, "msg 41");
-TEST_ON_ASSERTION(QX_VERIFY_C(QX_NO_ENTRY, CatAssertsTests),                             QX_NO_ENTRY, CatAssertsTests, qx::assert_type::verify, "");
-TEST_ON_ASSERTION(QX_VERIFY_C(QX_NO_ENTRY, CatAssertsTests, "msg {}", 41),               QX_NO_ENTRY, CatAssertsTests, qx::assert_type::verify, "msg 41");
+TEST_ON_FATAL_ASSERTION(QX_VERIFY(false),                                                false,       CatDefault,      qx::assert_type::verify, "");
+TEST_ON_FATAL_ASSERTION(QX_VERIFY(false, "msg {}", 41),                                  false,       CatDefault,      qx::assert_type::verify, "msg 41");
+TEST_ON_FATAL_ASSERTION(QX_VERIFY_C(false, CatAssertsTests),                             false,       CatAssertsTests, qx::assert_type::verify, "");
+TEST_ON_FATAL_ASSERTION(QX_VERIFY_C(false, CatAssertsTests, "msg {}", 41),               false,       CatAssertsTests, qx::assert_type::verify, "msg 41");
+TEST_ON_FATAL_ASSERTION(QX_VERIFY(QX_NO_ENTRY),                                          QX_NO_ENTRY, CatDefault,      qx::assert_type::verify, "");
+TEST_ON_FATAL_ASSERTION(QX_VERIFY(QX_NO_ENTRY, "msg {}", 41),                            QX_NO_ENTRY, CatDefault,      qx::assert_type::verify, "msg 41");
+TEST_ON_FATAL_ASSERTION(QX_VERIFY_C(QX_NO_ENTRY, CatAssertsTests),                       QX_NO_ENTRY, CatAssertsTests, qx::assert_type::verify, "");
+TEST_ON_FATAL_ASSERTION(QX_VERIFY_C(QX_NO_ENTRY, CatAssertsTests, "msg {}", 41),         QX_NO_ENTRY, CatAssertsTests, qx::assert_type::verify, "msg 41");
                                                                                          
 TEST_ON_ASSERTION(QX_ENSURE(false),                                                      false,       CatDefault,      qx::assert_type::ensure, "");
 TEST_ON_ASSERTION(QX_ENSURE(false, "msg {}", 41),                                        false,       CatDefault,      qx::assert_type::ensure, "msg 41");
