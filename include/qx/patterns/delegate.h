@@ -28,8 +28,8 @@ namespace qx
 {
 
 template<class T>
-concept delegate_pipe_c = std::default_initializable<T> && requires(T t) {
-    { t | t } -> std::convertible_to<T>;
+concept delegate_pipe_c = std::default_initializable<T> && requires(T left, T right) {
+    { std::move(left) | std::move(right) } -> std::convertible_to<T>;
 };
 
 using delegate_token_type = time_ordered_priority_key;

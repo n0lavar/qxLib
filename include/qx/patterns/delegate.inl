@@ -323,7 +323,7 @@ return_t base_delegate<derived_t, return_t, args_t...>::execute_internal(
                 continue;
 
             if constexpr (delegate_pipe_c<return_t>)
-                result = result | invoker->invoke(entries[i].function);
+                result = std::move(result) | invoker->invoke(entries[i].function);
             else
                 result = invoker->invoke(entries[i].function);
         }
