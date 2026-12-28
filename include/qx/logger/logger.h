@@ -9,6 +9,7 @@
 #pragma once
 
 #include <qx/containers/flags.h>
+#include <qx/containers/string/transparent_string_hash.h>
 #include <qx/logger/fwrite_logger_stream.h>
 #include <qx/logger/logger_interceptor.h>
 #include <qx/macros/config.h>
@@ -90,12 +91,8 @@ public:
             std::function<logger_string_pool::item(logger_string_pool::item message, logger_string_pool& stringPool)>;
         format_user_message_func FormatUserMessage;
     };
-    struct category_name_hash : std::hash<string_view>
-    {
-        using is_transparent = void;
-    };
 
-    using category_data_map = std::unordered_map<string, category_data, category_name_hash, std::equal_to<>>;
+    using category_data_map = std::unordered_map<string, category_data, transparent_string_hash, std::equal_to<>>;
 
     enum class message_necessity_type
     {
