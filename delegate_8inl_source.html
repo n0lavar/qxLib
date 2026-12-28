@@ -394,7 +394,7 @@ $(function() {
 <div class="line"><a name="l00323"></a><span class="lineno">  323</span>&#160;                <span class="keywordflow">continue</span>;</div>
 <div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160; </div>
 <div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;            <span class="keywordflow">if</span> constexpr (delegate_pipe_c&lt;return_t&gt;)</div>
-<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;                result = result | <a class="code" href="classqx_1_1details_1_1invoker.html">invoker</a>-&gt;invoke(entries[i].<span class="keyword">function</span>);</div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;                result = std::move(result) | <a class="code" href="classqx_1_1details_1_1invoker.html">invoker</a>-&gt;invoke(entries[i].<span class="keyword">function</span>);</div>
 <div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;            <span class="keywordflow">else</span></div>
 <div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;                result = <a class="code" href="classqx_1_1details_1_1invoker.html">invoker</a>-&gt;invoke(entries[i].<span class="keyword">function</span>);</div>
 <div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;        }</div>

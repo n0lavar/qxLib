@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['logger_2052',['logger',['../logger_readme.html',1,'']]]
+  ['logger_2054',['logger',['../logger_readme.html',1,'']]]
 ];

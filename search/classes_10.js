@@ -17,8 +17,9 @@ var searchData=
   ['transform_5fchar_5ftraits_1295',['transform_char_traits',['../structqx_1_1string__traits_1_1transform__char__traits.html',1,'qx::string_traits']]],
   ['transform_5fchar_5ftraits_3c_20char_2c_20usings_5fchar_5ftraits_5ft_20_3e_1296',['transform_char_traits&lt; char, usings_char_traits_t &gt;',['../structqx_1_1string__traits_1_1transform__char__traits_3_01char_00_01usings__char__traits__t_01_4.html',1,'qx::string_traits']]],
   ['transform_5fchar_5ftraits_3c_20wchar_5ft_2c_20usings_5fchar_5ftraits_5ft_20_3e_1297',['transform_char_traits&lt; wchar_t, usings_char_traits_t &gt;',['../structqx_1_1string__traits_1_1transform__char__traits_3_01wchar__t_00_01usings__char__traits__t_01_4.html',1,'qx::string_traits']]],
-  ['triangular_5fvector_1298',['triangular_vector',['../classqx_1_1triangular__vector.html',1,'qx']]],
-  ['triangular_5fvector_3c_20function_5fentry_20_3e_1299',['triangular_vector&lt; function_entry &gt;',['../classqx_1_1triangular__vector.html',1,'qx']]],
-  ['type_1300',['type',['../structqx_1_1string__traits_1_1details_1_1builder_1_1type.html',1,'qx::string_traits::details::builder']]],
-  ['type_5fstrings_1301',['type_strings',['../classqx_1_1type__strings.html',1,'qx']]]
+  ['transparent_5fstring_5fhash_1298',['transparent_string_hash',['../structqx_1_1transparent__string__hash.html',1,'qx']]],
+  ['triangular_5fvector_1299',['triangular_vector',['../classqx_1_1triangular__vector.html',1,'qx']]],
+  ['triangular_5fvector_3c_20function_5fentry_20_3e_1300',['triangular_vector&lt; function_entry &gt;',['../classqx_1_1triangular__vector.html',1,'qx']]],
+  ['type_1301',['type',['../structqx_1_1string__traits_1_1details_1_1builder_1_1type.html',1,'qx::string_traits::details::builder']]],
+  ['type_5fstrings_1302',['type_strings',['../classqx_1_1type__strings.html',1,'qx']]]
 ];

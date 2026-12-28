@@ -1,12 +1,11 @@
 var searchData=
 [
-  ['call_5fbefore_5fmain_5finvoker_1059',['call_before_main_invoker',['../classqx_1_1details_1_1call__before__main__invoker.html',1,'qx::details']]],
-  ['cartesian_5fproduct_1060',['cartesian_product',['../structqx_1_1tuple__utils_1_1cartesian__product.html',1,'qx::tuple_utils']]],
-  ['cartesian_5fproduct_3c_20first_5finput_5ftuple_5ft_2c_20rest_5finput_5ftuples_5ft_2e_2e_2e_20_3e_1061',['cartesian_product&lt; first_input_tuple_t, rest_input_tuples_t... &gt;',['../structqx_1_1tuple__utils_1_1cartesian__product_3_01first__input__tuple__t_00_01rest__input__tuples__t_8_8_8_01_4.html',1,'qx::tuple_utils']]],
-  ['cartesian_5fproduct_3c_3e_1062',['cartesian_product&lt;&gt;',['../structqx_1_1tuple__utils_1_1cartesian__product_3_4.html',1,'qx::tuple_utils']]],
-  ['category_1063',['category',['../classqx_1_1category.html',1,'qx']]],
-  ['category_5fdata_1064',['category_data',['../structqx_1_1logger_1_1category__data.html',1,'qx::logger']]],
-  ['category_5fname_5fhash_1065',['category_name_hash',['../structqx_1_1logger_1_1category__name__hash.html',1,'qx::logger']]],
+  ['call_5fbefore_5fmain_5finvoker_1060',['call_before_main_invoker',['../classqx_1_1details_1_1call__before__main__invoker.html',1,'qx::details']]],
+  ['cartesian_5fproduct_1061',['cartesian_product',['../structqx_1_1tuple__utils_1_1cartesian__product.html',1,'qx::tuple_utils']]],
+  ['cartesian_5fproduct_3c_20first_5finput_5ftuple_5ft_2c_20rest_5finput_5ftuples_5ft_2e_2e_2e_20_3e_1062',['cartesian_product&lt; first_input_tuple_t, rest_input_tuples_t... &gt;',['../structqx_1_1tuple__utils_1_1cartesian__product_3_01first__input__tuple__t_00_01rest__input__tuples__t_8_8_8_01_4.html',1,'qx::tuple_utils']]],
+  ['cartesian_5fproduct_3c_3e_1063',['cartesian_product&lt;&gt;',['../structqx_1_1tuple__utils_1_1cartesian__product_3_4.html',1,'qx::tuple_utils']]],
+  ['category_1064',['category',['../classqx_1_1category.html',1,'qx']]],
+  ['category_5fdata_1065',['category_data',['../structqx_1_1logger_1_1category__data.html',1,'qx::logger']]],
   ['char_5farray_5fhelper_1066',['char_array_helper',['../structqx_1_1details_1_1char__array__helper.html',1,'qx::details']]],
   ['class_5fid_1067',['class_id',['../classqx_1_1class__id.html',1,'qx']]],
   ['color_1068',['color',['../classqx_1_1color.html',1,'qx']]],
