@@ -116,7 +116,7 @@ class qx::double_dispatch_matrix&lt; return_t &gt;</h3>
 <div class="line">std::optional&lt;bool&gt; optIntersects = intersections.<a class="code" href="classqx_1_1double__dispatch__matrix.html#a48db1e762425f9f54476d9eb3ab5cfe6">invoke</a>(circle1, square1);</div>
 <div class="ttc" id="aclassqx_1_1double__dispatch__matrix_html"><div class="ttname"><a href="classqx_1_1double__dispatch__matrix.html">qx::double_dispatch_matrix</a></div><div class="ttdoc">Functions of the pairs of types, chosen at runtime by the types of two objects.</div><div class="ttdef"><b>Definition:</b> <a href="double__dispatch__matrix_8h_source.html#l00040">double_dispatch_matrix.h:41</a></div></div>
 <div class="ttc" id="aclassqx_1_1double__dispatch__matrix_html_a01524e3df5402afe1288efda2fc0a2a1"><div class="ttname"><a href="classqx_1_1double__dispatch__matrix.html#a01524e3df5402afe1288efda2fc0a2a1">qx::double_dispatch_matrix::register_function</a></div><div class="ttdeci">void register_function(return_t(*pFunction)(const first_t &amp;, const second_t &amp;))</div><div class="ttdoc">Add a function of a pair of types, the types get their indices if they have none, see find_type_index...</div><div class="ttdef"><b>Definition:</b> <a href="double__dispatch__matrix_8inl_source.html#l00015">double_dispatch_matrix.inl:15</a></div></div>
-<div class="ttc" id="aclassqx_1_1double__dispatch__matrix_html_a48db1e762425f9f54476d9eb3ab5cfe6"><div class="ttname"><a href="classqx_1_1double__dispatch__matrix.html#a48db1e762425f9f54476d9eb3ab5cfe6">qx::double_dispatch_matrix::invoke</a></div><div class="ttdeci">std::optional&lt; return_t &gt; invoke(size_t nFirstType, const void *pFirst, size_t nSecondType, const void *pSecond) const</div><div class="ttdoc">Call the function of the types of two objects.</div><div class="ttdef"><b>Definition:</b> <a href="double__dispatch__matrix_8inl_source.html#l00042">double_dispatch_matrix.inl:42</a></div></div>
+<div class="ttc" id="aclassqx_1_1double__dispatch__matrix_html_a48db1e762425f9f54476d9eb3ab5cfe6"><div class="ttname"><a href="classqx_1_1double__dispatch__matrix.html#a48db1e762425f9f54476d9eb3ab5cfe6">qx::double_dispatch_matrix::invoke</a></div><div class="ttdeci">std::optional&lt; return_t &gt; invoke(size_t nFirstType, const void *pFirst, size_t nSecondType, const void *pSecond) const</div><div class="ttdoc">Call the function of the types of two objects.</div><div class="ttdef"><b>Definition:</b> <a href="double__dispatch__matrix_8inl_source.html#l00043">double_dispatch_matrix.inl:43</a></div></div>
 </div><!-- fragment --> <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">return_t</td><td>- return type of the functions, not void </td></tr>
@@ -153,7 +153,7 @@ template&lt;class return_t &gt; </div>
 <p>Check that each registered type has a function with every registered type, including itself. </p>
 <dl class="section return"><dt>Returns</dt><dd>- true if the matrix is complete </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="double__dispatch__matrix_8inl_source.html#l00082">82</a> of file <a class="el" href="double__dispatch__matrix_8inl_source.html">double_dispatch_matrix.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="double__dispatch__matrix_8inl_source.html#l00085">85</a> of file <a class="el" href="double__dispatch__matrix_8inl_source.html">double_dispatch_matrix.inl</a>.</p>
 
 </div>
 </div>
@@ -269,7 +269,7 @@ template&lt;class return_t &gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- result of the function or std::nullopt if there is no function of the types </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="double__dispatch__matrix_8inl_source.html#l00060">60</a> of file <a class="el" href="double__dispatch__matrix_8inl_source.html">double_dispatch_matrix.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="double__dispatch__matrix_8inl_source.html#l00061">61</a> of file <a class="el" href="double__dispatch__matrix_8inl_source.html">double_dispatch_matrix.inl</a>.</p>
 
 </div>
 </div>
@@ -320,7 +320,7 @@ template&lt;class first_t , class second_t &gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- result of the function or std::nullopt if there is no function of the types </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="double__dispatch__matrix_8inl_source.html#l00076">76</a> of file <a class="el" href="double__dispatch__matrix_8inl_source.html">double_dispatch_matrix.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="double__dispatch__matrix_8inl_source.html#l00077">77</a> of file <a class="el" href="double__dispatch__matrix_8inl_source.html">double_dispatch_matrix.inl</a>.</p>
 
 </div>
 </div>
@@ -376,7 +376,7 @@ template&lt;class return_t &gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>- result of the function or std::nullopt if there is no function of the types </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="double__dispatch__matrix_8inl_source.html#l00042">42</a> of file <a class="el" href="double__dispatch__matrix_8inl_source.html">double_dispatch_matrix.inl</a>.</p>
+<p class="definition">Definition at line <a class="el" href="double__dispatch__matrix_8inl_source.html#l00043">43</a> of file <a class="el" href="double__dispatch__matrix_8inl_source.html">double_dispatch_matrix.inl</a>.</p>
 
 </div>
 </div>
