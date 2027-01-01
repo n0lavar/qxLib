@@ -35,7 +35,8 @@ template<class return_t>
 template<class T>
 std::optional<size_t> double_dispatch_matrix<return_t>::find_type_index() const
 {
-    return find_type_index(class_id::create<T>());
+    constexpr class_id id = class_id::create<T>();
+    return find_type_index(id);
 }
 
 template<class return_t>
@@ -75,7 +76,9 @@ template<class return_t>
 template<class first_t, class second_t>
 std::optional<return_t> double_dispatch_matrix<return_t>::invoke(const first_t& first, const second_t& second) const
 {
-    return invoke(class_id::create<first_t>(), &first, class_id::create<second_t>(), &second);
+    constexpr class_id firstId  = class_id::create<first_t>();
+    constexpr class_id secondId = class_id::create<second_t>();
+    return invoke(firstId, &first, secondId, &second);
 }
 
 template<class return_t>
